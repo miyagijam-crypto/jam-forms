@@ -1,0 +1,1158 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>.Jam 車検フォーム</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    color-scheme: dark;
+    --accent:#d2364a;
+    --accent-strong:#e05266;
+    --accent-soft:#4a262e;
+    --bg:#2a1d24;
+    --bg-tint:#2a1d24;
+    --surface:#37262e;
+    --ink:#ffffff;
+    --muted:#cdbcc6;
+    --border:#5a4350;
+    --input-bg:#42303b;
+    --input-border:#6d5563;
+    --error:#ff8a96;
+    --ok:#7ed491;
+    --warn:#f2c14e;
+    --ok-bg:#4a2a2e;
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%; background:#2a1d24}
+  body{
+    margin:0;
+    background:var(--bg-tint);
+    color:var(--ink);
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Yu Gothic",Meiryo,system-ui,-apple-system,"Segoe UI",sans-serif;
+    line-height:1.65;
+    font-size:16px;
+  }
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:44px}
+  .topbar{
+    height:7px;
+    background:linear-gradient(90deg,var(--accent),var(--accent-strong),#ff8a96,var(--accent));
+    background-size:300% 100%;
+    animation:barSlide 2.8s linear infinite;
+  }
+  @keyframes barSlide{from{background-position:0 0}to{background-position:300% 0}}
+  /* ---- decorative background: fast big dots, rings & orbs ---- */
+  .bg-deco{position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden}
+  .bg-deco .dots{
+    position:absolute; inset:-80px;
+    background-image:radial-gradient(rgba(224,82,102,.28) 2.6px, transparent 3px);
+    background-size:32px 32px;
+    animation:dotDrift 7s linear infinite;
+  }
+  .bg-deco .dots.dots2{
+    background-image:radial-gradient(rgba(255,138,150,.18) 1.8px, transparent 2.2px);
+    background-size:52px 52px;
+    animation:dotDrift2 11s linear infinite reverse;
+    opacity:.9;
+  }
+  @keyframes dotDrift{from{transform:translate(0,0)}to{transform:translate(32px,64px)}}
+  @keyframes dotDrift2{from{transform:translate(0,0)}to{transform:translate(-52px,52px)}}
+  .bg-deco .ring{
+    position:absolute; border-radius:50%;
+    border:2px solid rgba(210,54,74,.38);
+    animation:ringFloat 5.5s ease-in-out infinite;
+  }
+  .bg-deco .ring.r1{width:300px; height:300px; top:-110px; right:-90px}
+  .bg-deco .ring.r2{width:210px; height:210px; bottom:8%; left:-80px; border-color:rgba(224,82,102,.30); animation-duration:7s; animation-delay:-2s}
+  .bg-deco .ring.r3{width:120px; height:120px; top:42%; right:-40px; animation-duration:4.5s; animation-delay:-1s}
+  .bg-deco .ring.r4{width:76px; height:76px; top:18%; left:6%; border-color:rgba(255,138,150,.35); animation-duration:6s; animation-delay:-3s}
+  @keyframes ringFloat{0%,100%{transform:translateY(0) scale(1) rotate(0deg)}50%{transform:translateY(-34px) scale(1.08) rotate(8deg)}}
+  .bg-deco .orb{
+    position:absolute; border-radius:50%;
+    filter:blur(2px);
+    animation:orbFloat 8s ease-in-out infinite;
+  }
+  .bg-deco .orb.o1{width:150px; height:150px; top:8%; left:-50px; background:radial-gradient(circle at 35% 35%, rgba(224,82,102,.42), rgba(210,54,74,.06) 68%, transparent 72%)}
+  .bg-deco .orb.o2{width:220px; height:220px; bottom:-60px; right:-60px; background:radial-gradient(circle at 40% 40%, rgba(255,138,150,.34), rgba(210,54,74,.05) 66%, transparent 72%); animation-duration:10s; animation-delay:-3s}
+  .bg-deco .orb.o3{width:90px; height:90px; top:58%; left:12%; background:radial-gradient(circle at 40% 40%, rgba(224,82,102,.36), transparent 70%); animation-duration:6.5s; animation-delay:-1.5s}
+  @keyframes orbFloat{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(22px,-28px) scale(1.12)}66%{transform:translate(-14px,16px) scale(.94)}}
+  /* typing: calm the background so input stays easy */
+  body.is-typing .bg-deco .dots,
+  body.is-typing .bg-deco .ring,
+  body.is-typing .bg-deco .orb,
+  body.is-typing .topbar{animation-play-state:paused}
+  body.is-typing header.hero::after{animation-play-state:paused}
+  /* ---- scroll reveal: bouncy entrance, staggered by JS (--d) ---- */
+  .rv.on{animation:cardBounce .85s cubic-bezier(.34,1.56,.64,1) both; animation-delay:var(--d,0s)}
+  @keyframes cardBounce{
+    0%{opacity:0; transform:translateY(46px) scale(.92)}
+    55%{opacity:1; transform:translateY(-10px) scale(1.02)}
+    75%{transform:translateY(5px) scale(.995)}
+    100%{opacity:1; transform:translateY(0) scale(1)}
+  }
+  .wrap{
+    max-width:640px;
+    margin:0 auto;
+    padding:20px 16px 48px;
+    position:relative;
+    z-index:1;
+  }
+  /* ---- entrance animation ---- */
+  @keyframes riseIn{
+    from{opacity:0; transform:translateY(14px)}
+    to{opacity:1; transform:translateY(0)}
+  }
+  .anim{opacity:0; animation:riseIn .55s ease forwards}
+  .d1{animation-delay:.05s}.d2{animation-delay:.12s}.d3{animation-delay:.19s}
+  /* title: one character at a time, bouncing in (spans added by JS) */
+  h1 .ch{
+    display:inline-block;
+    opacity:0;
+    animation:charBounce .7s cubic-bezier(.34,1.8,.64,1) forwards;
+    animation-delay:calc(var(--i) * .07s + .1s);
+    will-change:transform,opacity;
+  }
+  h1 .ch.sp{width:.32em}
+  @keyframes charBounce{
+    0%{opacity:0; transform:translateY(34px) scale(.5) rotate(-10deg)}
+    55%{opacity:1; transform:translateY(-13px) scale(1.18) rotate(3deg)}
+    75%{transform:translateY(4px) scale(.97) rotate(0deg)}
+    100%{opacity:1; transform:translateY(0) scale(1) rotate(0deg)}
+  }
+  /* タイトルの下線は赤いルールが伸びる（太さは約3分の1に細く） */
+  header.hero h1{position:relative; padding-bottom:30px}
+  header.hero h1::after{
+    content:""; position:absolute; left:0; bottom:20px;
+    height:5px; width:0; border-radius:2.5px;
+    background:var(--accent);
+    animation:heroLine 0.7s ease 1s forwards;
+  }
+  @keyframes heroLine{from{width:0}to{width:128px}}
+  .card.rv.on h2 .num{animation:numPop .6s cubic-bezier(.34,1.8,.64,1) both; animation-delay:calc(var(--d,0s) + .18s)}
+  @keyframes numPop{0%{transform:scale(.4) rotate(-14deg)}60%{transform:scale(1.35) rotate(6deg)}100%{transform:scale(1) rotate(0deg)}}
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation:none !important; transition:none !important}
+    .anim,.rv,h1 .ch{opacity:1 !important}
+    header.hero h1::after{width:128px}
+  }
+  header.hero{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:18px;
+    box-shadow:var(--shadow);
+    padding:30px 20px 26px;
+    text-align:left;
+    position:relative;
+    overflow:hidden;
+  }
+  /* ガイドのヒーローと同じ装飾サークル：左上に大きな塗りの円 */
+  header.hero::before{
+    content:"";
+    position:absolute; width:176px; height:176px; border-radius:50%;
+    background:rgba(210,54,74,.16);
+    top:-72px; left:-58px;
+    pointer-events:none;
+  }
+  header.hero::after{
+    content:"";
+    position:absolute; width:170px; height:170px;
+    border:2px solid rgba(210,54,74,.45); border-radius:50%;
+    top:-70px; right:-50px;
+    animation:ringFloat 5s ease-in-out infinite;
+    pointer-events:none;
+  }
+  /* 装飾サークル：小さな塗りの円（ガイドの右上の丸と同じ） */
+  header.hero .deco-dot{
+    position:absolute; width:46px; height:46px; border-radius:50%;
+    background:rgba(210,54,74,.20);
+    top:64px; right:26px;
+    pointer-events:none;
+  }
+  /* ガイドのヒーローと同じ、字間を広げた英語の小ラベル（前に短い赤ダッシュ） */
+  .hero-label{
+    position:relative;
+    display:flex; align-items:center; gap:14px;
+    margin:0 0 16px;
+    font-size:12.5px; font-weight:800;
+    letter-spacing:.38em;
+    color:#ff8a96;
+    text-transform:uppercase;
+    white-space:nowrap;
+  }
+  .hero-label::before{
+    content:""; flex:none;
+    width:36px; height:5px; border-radius:3px;
+    background:var(--accent);
+  }
+  /* ページタイトル：
+     1行目＝控えめな白い太字ロゴ「.Jam」＋小さく薄い「ドットジャム」
+     2行目＝大きめの中抜き文字（縁だけ細くピンク、中は背景色で塗る）。
+     縁の色はピンク〜赤系 #ff8a96。2行の間隔は詰める */
+  h1{
+    position:relative;
+    margin:0;
+    line-height:1.05;
+    /* タイトルの字体はサンプル7番「Mochiy Pop One」（ポップな丸みのある字）。
+       1行目（.Jam ドットジャム）と2行目（車検フォーム）両方に適用する。
+       Mochiy Pop One はウェイト400のみなので、太字の合成はかけない */
+    font-family:"Mochiy Pop One","Zen Maru Gothic","M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic UI","Yu Gothic",sans-serif;
+    font-weight:400;
+    letter-spacing:.03em;
+  }
+  h1 .logo-line{
+    display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;
+    animation:riseIn .55s ease .08s both;
+  }
+  h1 .logo-main{
+    font-size:clamp(30px,8vw,44px);
+    line-height:1;
+    color:#ffffff;
+    letter-spacing:.01em;
+    white-space:nowrap;
+  }
+  /* ロゴタイプのドットは赤（ガイドの「.Jam」と同じ） */
+  h1 .logo-dot{color:var(--accent-strong)}
+  h1 .logo-sub{
+    font-size:clamp(13px,3.5vw,18px);
+    /* 読みも Mochiy Pop One でそろえる（ウェイトは400のみ） */
+    font-weight:400;
+    color:var(--muted);
+    letter-spacing:.1em;
+    white-space:nowrap;
+  }
+  h1 .outline-line{
+    display:block;
+    position:relative;
+    margin-top:4px;
+    font-size:clamp(36px,11vw,64px);
+    line-height:1.2;
+    /* Mochiy Pop One は400のみ。合成太字にすると中抜きの縁が太くなるので400のまま */
+    font-weight:400;
+    letter-spacing:.04em;
+    white-space:nowrap;
+    animation:riseIn .6s ease .2s both;
+  }
+  /* 中抜き文字は2層で作る：
+     下層＝文字のシルエット全体をピンクで塗った同文（細い同色ストロークで
+     シルエットをわずかに膨らませる。塗りも縁も同じピンクなので、
+     「オ」のような字でも字の内側に線は出ず、塊として見える）
+     上層＝同じ文字をヒーローの背景色（--surface）で塗ったもの。
+     上層が下層の内側を全部覆うので、ピンクが残るのは文字の
+     一番外側にはみ出した細い枠だけになり、字の中は全部背景色になる */
+  h1 .outline-line .ol-back{
+    position:absolute; left:0; top:0;
+    color:#ff8a96;
+    -webkit-text-stroke:2.2px #ff8a96;
+    pointer-events:none;
+  }
+  h1 .outline-line .ol-front{
+    position:relative;
+    color:var(--surface);
+  }
+  .steps{
+    margin:14px 0 0; padding:0; list-style:none;
+    display:grid; gap:6px;
+    font-size:13.5px; color:var(--muted);
+  }
+  .steps li{display:flex; gap:8px; align-items:flex-start}
+  .steps .sn{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:20px; height:20px; border-radius:50%; flex:none;
+    border:1.5px solid var(--accent); color:#fff;
+    font-size:11px; font-weight:800; line-height:1;
+    /* 1行目の行ボックス（13.5px × 1.65 ≒ 22.3px）の中央に丸の中心を合わせる */
+    margin-top:1px;
+  }
+  /* ---- 車検の流れ（冒頭の案内） ---- */
+  /* 見出しは .card h2（ガイド様式：太字＋赤い下線）をそのまま使う */
+  .flow-steps{
+    margin:4px 0 2px; padding:0; list-style:none;
+  }
+  .flow-steps li{
+    position:relative;
+    display:flex; gap:14px; align-items:flex-start;
+    padding:16px 2px 16px;
+    border-bottom:1px solid var(--border);
+  }
+  .flow-steps li:first-child{padding-top:10px}
+  .flow-steps li:last-child{padding-bottom:10px; border-bottom:none}
+  .flow-steps li::before{
+    content:""; position:absolute; left:14px; top:46px; bottom:-8px;
+    width:2px; border-radius:1px;
+    background:linear-gradient(180deg, rgba(210,54,74,.75), rgba(210,54,74,.22));
+  }
+  .flow-steps li:last-child::before{display:none}
+  .flow-steps .fn{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:26px; height:26px; border-radius:50%; flex:none;
+    border:1.5px solid var(--accent); color:#fff;
+    background:var(--surface);
+    font-size:13px; font-weight:800; line-height:1;
+    position:relative; z-index:1;
+    margin-top:1px;
+  }
+  .flow-steps .ft{
+    font-size:15px; font-weight:700; color:var(--ink);
+    padding-top:1px; line-height:1.6;
+  }
+  .flow-steps .ft .note{
+    display:block;
+    font-size:13px; font-weight:500; color:var(--muted);
+    line-height:1.55; margin-top:2px;
+  }
+  form{margin-top:18px}
+  .card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:18px;
+    box-shadow:var(--shadow);
+    padding:20px 18px 8px;
+    margin-bottom:16px;
+  }
+  /* セクション見出しはガイドの章見出しと同じ様式：太字＋赤い下線（全幅） */
+  .card h2{
+    margin:0 0 12px; font-size:clamp(24px,6.6vw,32px); font-weight:900;
+    display:flex; align-items:center; gap:10px;
+    line-height:1.3;
+    padding-bottom:9px; border-bottom:3px solid var(--accent);
+  }
+  .card h2 .num{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:34px; height:34px; border-radius:50%;
+    background:transparent; color:#ffffff;
+    border:2px solid var(--accent);
+    font-size:16px; font-weight:800; flex:none;
+  }
+  .card .sub{margin:0 0 14px; font-size:13px; color:var(--muted)}
+  .field{margin-bottom:18px}
+  label.flabel{
+    display:block; font-weight:700; font-size:15px; margin-bottom:6px;
+  }
+  .opt{
+    display:inline-block; vertical-align:1px;
+    background:transparent; color:var(--muted);
+    border:1px solid var(--border);
+    font-size:11px; font-weight:700;
+    border-radius:5px; padding:1px 7px; margin-left:7px;
+  }
+  .hint{font-size:12.5px; color:var(--muted); margin:5px 0 0}
+  input[type="text"],input[type="tel"],input[type="number"],input[type="date"],select,textarea{
+    width:100%;
+    font:inherit; font-size:16px;
+    color:var(--ink);
+    background:var(--input-bg);
+    border:1.5px solid var(--input-border);
+    border-radius:10px;
+    padding:11px 13px;
+    appearance:none; -webkit-appearance:none;
+  }
+  textarea{resize:vertical; min-height:84px; line-height:1.6}
+  input::placeholder,textarea::placeholder{color:#a99aa3; opacity:1}
+  select{
+    background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23d2364a' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;
+    background-position:right 14px center;
+    padding-right:38px;
+  }
+  input:focus,select:focus,textarea:focus{
+    outline:2px solid var(--accent); outline-offset:1px; border-color:var(--accent);
+  }
+  input.invalid,select.invalid,textarea.invalid{border-color:var(--error); background:var(--ok-bg)}
+  .err-msg{display:none; color:var(--error); font-size:13px; font-weight:600; margin-top:5px}
+  .err-msg.show{display:block}
+  /* ---- 写真アップロード ---- */
+  .photo-block{margin-bottom:20px}
+  .photo-block:last-child{margin-bottom:14px}
+  .photo-head{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; margin-bottom:4px}
+  .photo-name{font-weight:700; font-size:15px}
+  .photo-desc{font-size:12.5px; color:var(--muted)}
+  .photo-btn{
+    display:flex; align-items:center; justify-content:center; gap:9px;
+    width:100%; min-height:52px;
+    border:1.5px dashed var(--accent);
+    border-radius:12px;
+    background:transparent; color:#ffffff;
+    font:inherit; font-size:15px; font-weight:700; text-align:center;
+    cursor:pointer; padding:12px;
+    margin-top:8px;
+  }
+  .photo-btn:active{background:var(--accent-soft)}
+  .photo-btn svg{flex:none}
+  .photo-btn.done{border-style:solid; border-color:var(--ok)}
+  /* 未選択のまま送信しようとした写真ボタンは赤く示す */
+  .photo-btn.invalid{border-color:var(--error); background:var(--ok-bg)}
+  .photo-previews{
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(96px,1fr));
+    gap:10px; margin-top:10px;
+  }
+  .photo-previews:empty{margin-top:0}
+  .thumb{
+    position:relative; border-radius:10px; overflow:hidden;
+    border:1.5px solid var(--input-border);
+    aspect-ratio:4/3; background:#241419;
+  }
+  .thumb img{width:100%; height:100%; object-fit:cover; display:block}
+  .thumb button{
+    position:absolute; top:4px; right:4px;
+    width:36px; height:36px; min-height:36px;
+    border-radius:50%; border:1.5px solid var(--accent);
+    background:rgba(42,29,36,.85); color:#fff;
+    font-size:16px; font-weight:800; line-height:1;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; padding:0;
+  }
+  .photo-count{font-size:12.5px; color:var(--ok); font-weight:700; margin-top:6px; display:none}
+  .photo-count.show{display:block}
+  /* ファイル入力はJSで動的に生成する（静的には置かない） */
+  input[type="file"].picker{
+    position:fixed; left:-9999px; top:0; width:1px; height:1px; opacity:0;
+  }
+  /* consent */
+  .consent{
+    display:flex; gap:12px; align-items:flex-start;
+    border:1.5px solid var(--input-border);
+    border-radius:12px;
+    padding:14px;
+    margin-bottom:12px;
+    cursor:pointer;
+    min-height:52px;
+    background:var(--input-bg);
+  }
+  .consent input{width:24px; height:24px; margin:2px 0 0; accent-color:var(--accent); flex:none}
+  .consent span{font-size:15px; font-weight:600; line-height:1.55}
+  .consent.invalid{border-color:var(--error); background:var(--ok-bg)}
+  /* 納税証明書のネット支払いチェックは控えめに小さく、
+     ピンクの点線枠で囲い、文は2行に分ける */
+  .consent.small{padding:11px 14px; border:1.5px dashed var(--accent-strong)}
+  .consent.small input{width:20px; height:20px}
+  .consent.small span{font-size:13.5px; font-weight:600}
+  .consent.small .nb{display:block}
+  /* 納税証明書：チェックの点線枠をすぐ上の写真ボタンとつなげる。
+     すき間をなくし、写真ボタンの下辺を共有して点線が続いて見えるようにする */
+  .nozei-block .photo-btn{border-bottom-left-radius:0; border-bottom-right-radius:0}
+  .nozei-block .consent.small{
+    margin-top:-1.5px;
+    border-top:none;
+    border-top-left-radius:0; border-top-right-radius:0;
+  }
+  .line-status{margin:0 0 14px; font-size:13px; font-weight:700; color:var(--ok); overflow-wrap:anywhere}
+  [hidden]{display:none !important}
+  .submit-area{margin-top:6px}
+  .notice{
+    display:none;
+    border:1.5px solid var(--accent);
+    background:var(--accent-soft);
+    color:var(--ink);
+    border-radius:12px;
+    padding:13px 15px;
+    font-size:15px; font-weight:600;
+    margin-bottom:14px;
+  }
+  .notice.show{display:block}
+  .notice.error{border-color:var(--error)}
+  #submitBtn{
+    width:100%;
+    border:2.5px solid var(--accent); cursor:pointer;
+    background:transparent;
+    color:#ffffff;
+    font:inherit; font-size:18px; font-weight:800;
+    border-radius:14px;
+    padding:16px;
+    min-height:58px;
+    box-shadow:0 8px 20px rgba(210,54,74,.18);
+    transition:transform .15s ease, background .15s ease;
+    position:relative;
+    overflow:hidden;
+    isolation:isolate;
+  }
+  #submitBtn:active{transform:scale(.985)}
+  #submitBtn{animation:btnPulse 1.5s ease-in-out infinite}
+  @keyframes btnPulse{
+    0%,100%{box-shadow:0 8px 18px rgba(210,54,74,.18); transform:scale(1)}
+    50%{box-shadow:0 10px 38px rgba(210,54,74,.65), 0 0 0 5px rgba(210,54,74,.14); transform:scale(1.018)}
+  }
+  #submitBtn::after{
+    content:""; position:absolute; top:-10%; bottom:-10%; width:38%;
+    left:-55%; z-index:1; pointer-events:none;
+    background:linear-gradient(100deg, transparent, rgba(255,255,255,.34), transparent);
+    transform:skewX(-18deg);
+    animation:btnShine 2.1s ease-in-out infinite;
+  }
+  @keyframes btnShine{
+    0%,55%{left:-55%}
+    90%,100%{left:125%}
+  }
+  body.is-typing #submitBtn{animation-play-state:paused}
+  body.is-typing #submitBtn::after{animation-play-state:paused}
+  #submitBtn:disabled{opacity:.6; cursor:default; box-shadow:none; animation:none}
+  #submitBtn:disabled::after{display:none}
+  /* ---- 改行バランス：短い文字だけが次の行に落ちないようにする ----
+     .nb は文節のかたまり（この中では改行しない）。文章は .nb の
+     切れ目でのみ折り返すので、行の長さがそろって収まる。
+     動的に差し替わる文（お知らせ等）は text-wrap:balance で均す */
+  .nb{white-space:nowrap}
+  .card .sub,
+  .hint,
+  .photo-desc,
+  .flow-steps .ft,
+  .done-card p,
+  .notice,
+  .err-msg,
+  .consent span{text-wrap:balance}
+  /* ---- 完了画面 ---- */
+  .done-card{padding:28px 20px 24px; text-align:center}
+  .done-icon{
+    width:64px; height:64px; border-radius:50%;
+    border:2.5px solid var(--ok);
+    display:flex; align-items:center; justify-content:center;
+    margin:6px auto 16px;
+  }
+  .done-card h2{
+    margin:0 0 12px; font-size:clamp(24px,6.6vw,32px); font-weight:900;
+    line-height:1.3; padding-bottom:9px; border-bottom:3px solid var(--accent);
+    text-align:left;
+  }
+  .done-card p{font-size:15px; line-height:1.7; margin:0 0 10px; text-align:left}
+  .copyright{
+    margin-top:28px;
+    text-align:center;
+    font-size:12px;
+    color:var(--muted);
+    letter-spacing:.04em;
+  }
+  @media (min-width:560px){
+    .wrap{padding:28px 20px 56px}
+    .card{padding:24px 22px 10px}
+  }
+</style>
+</head>
+<body>
+<div class="topbar" aria-hidden="true"></div>
+<div class="bg-deco" aria-hidden="true">
+  <div class="dots"></div>
+  <div class="dots dots2"></div>
+  <span class="orb o1"></span>
+  <span class="orb o2"></span>
+  <span class="orb o3"></span>
+  <span class="ring r1"></span>
+  <span class="ring r2"></span>
+  <span class="ring r3"></span>
+  <span class="ring r4"></span>
+</div>
+<div class="wrap">
+
+  <div id="formView">
+    <header class="hero anim d1">
+      <span class="deco-dot" aria-hidden="true"></span>
+      <p class="hero-label">Vehicle Inspection</p>
+      <h1><span class="logo-line"><span class="logo-main"><span class="logo-dot">.</span>Jam</span><span class="logo-sub">ドットジャム</span></span><span class="outline-line"><span class="ol-back" aria-hidden="true">車検フォーム</span><span class="ol-front">車検フォーム</span></span></h1>
+    </header>
+
+    <!-- 車検の流れ -->
+    <section class="card rv" style="margin-top:18px; margin-bottom:0" aria-labelledby="h-flow">
+      <h2 id="h-flow">車検の流れ</h2>
+      <ol class="flow-steps">
+        <li><span class="fn">1</span><span class="ft"><span class="nb">まずはディーラーや</span><span class="nb">最寄りのカー用品店で</span><span class="nb">車検の見積もりをして下さい。</span></span></li>
+        <li><span class="fn">2</span><span class="ft"><span class="nb">このフォームで</span><span class="nb">写真と情報を送る</span></span></li>
+        <li><span class="fn">3</span><span class="ft"><span class="nb">送信内容を確認し、</span><span class="nb">折り返しLINEでご連絡します。</span></span></li>
+        <li><span class="fn">4</span><span class="ft">日時を相談して車検代行</span></li>
+        <li><span class="fn">5</span><span class="ft">問題がなければ半日で完了します。</span></li>
+      </ol>
+    </section>
+
+    <form id="shakenForm" novalidate>
+      <!-- 写真 -->
+      <section class="card rv" aria-labelledby="h-photo">
+        <h2 id="h-photo"><span class="num">1</span>書類の写真</h2>
+        <p class="sub" id="autoNote" hidden><span class="nb">車検証の写真を撮ると、AIが読み取り、</span><span class="nb">名前・住所が自動で入ります。</span><span class="nb">確認して直してください。</span></p>
+        <p class="sub"><span class="nb">文字が読めるよう、明るい場所で</span><span class="nb">真上から撮ってください。</span></p>
+
+        <div class="photo-block">
+          <div class="photo-head">
+            <span class="photo-name">見積書</span>
+            <span class="photo-desc"><span class="nb">お店でもらった</span><span class="nb">車検の見積書（1枚）</span></span>
+          </div>
+          <button type="button" class="photo-btn" data-photo="estimate">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 8h2.2l1.6-2.4A1 1 0 0 1 8.6 5h6.8a1 1 0 0 1 .8.6L17.8 8H20a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" stroke="#e05266" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13.5" r="3.4" stroke="#e05266" stroke-width="1.8"/></svg>
+            写真を撮る・選ぶ
+          </button>
+          <div class="photo-previews" id="pv-estimate"></div>
+          <p class="photo-count" id="pc-estimate"></p>
+          <p class="err-msg" data-for="photo-estimate">見積書の写真を選んでください。</p>
+        </div>
+
+        <div class="photo-block">
+          <div class="photo-head">
+            <span class="photo-name">車検証</span>
+            <span class="photo-desc"><span class="nb">青いA6と白黒A4の</span><span class="nb">2枚セット（2枚まで）</span></span>
+          </div>
+          <button type="button" class="photo-btn" data-photo="shakensho">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 8h2.2l1.6-2.4A1 1 0 0 1 8.6 5h6.8a1 1 0 0 1 .8.6L17.8 8H20a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" stroke="#e05266" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13.5" r="3.4" stroke="#e05266" stroke-width="1.8"/></svg>
+            写真を撮る・選ぶ
+          </button>
+          <div class="photo-previews" id="pv-shakensho"></div>
+          <p class="photo-count" id="pc-shakensho"></p>
+          <p class="err-msg" data-for="photo-shakensho">車検証の写真を選んでください。</p>
+        </div>
+
+        <div class="photo-block">
+          <div class="photo-head">
+            <span class="photo-name">自賠責</span>
+            <span class="photo-desc"><span class="nb">緑のA5サイズの</span><span class="nb">証明書（1枚）</span></span>
+          </div>
+          <button type="button" class="photo-btn" data-photo="jibaiseki">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 8h2.2l1.6-2.4A1 1 0 0 1 8.6 5h6.8a1 1 0 0 1 .8.6L17.8 8H20a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" stroke="#e05266" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13.5" r="3.4" stroke="#e05266" stroke-width="1.8"/></svg>
+            写真を撮る・選ぶ
+          </button>
+          <div class="photo-previews" id="pv-jibaiseki"></div>
+          <p class="photo-count" id="pc-jibaiseki"></p>
+          <p class="err-msg" data-for="photo-jibaiseki">自賠責の写真を選んでください。</p>
+        </div>
+
+        <div class="photo-block nozei-block">
+          <div class="photo-head">
+            <span class="photo-name">納税証明書</span>
+            <span class="photo-desc"><span class="nb">自動車税の</span><span class="nb">納税証明書（1枚）</span></span>
+          </div>
+          <button type="button" class="photo-btn" data-photo="nozei">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 8h2.2l1.6-2.4A1 1 0 0 1 8.6 5h6.8a1 1 0 0 1 .8.6L17.8 8H20a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" stroke="#e05266" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13.5" r="3.4" stroke="#e05266" stroke-width="1.8"/></svg>
+            写真を撮る・選ぶ
+          </button>
+          <div class="photo-previews" id="pv-nozei"></div>
+          <p class="photo-count" id="pc-nozei"></p>
+          <p class="err-msg" data-for="photo-nozei">納税証明書の写真を選んでください。</p>
+          <label class="consent small" style="margin-bottom:2px">
+            <input type="checkbox" id="c-nozei-online" name="nozeiPaidOnline" />
+            <span><span class="nb">自動車税をネットで支払ったので、</span><span class="nb">納税証明書がありません</span></span>
+          </label>
+        </div>
+
+      </section>
+
+      <!-- お客様情報 -->
+      <section class="card rv" aria-labelledby="h-customer">
+        <h2 id="h-customer"><span class="num">2</span>お客様情報</h2>
+        <p class="line-status" id="lineStatus" hidden></p>
+        <p class="line-status" id="ownerStatus" role="status" aria-live="polite" hidden></p>
+
+        <div class="field">
+          <label class="flabel" for="f-name">お名前</label>
+          <input type="text" id="f-name" name="customerName" autocomplete="name" placeholder="例）山田 太郎" />
+          <p class="err-msg" data-for="f-name">お名前を入力してください。</p>
+        </div>
+
+        <div class="field">
+          <label class="flabel" for="f-address">住所</label>
+          <input type="text" id="f-address" name="address" autocomplete="street-address" placeholder="例）仙台市青葉区○○ 1-2-3" />
+          <p class="err-msg" data-for="f-address">住所を入力してください。</p>
+        </div>
+
+        <div class="field">
+          <label class="flabel" for="f-tel">電話番号</label>
+          <input type="tel" id="f-tel" name="tel" autocomplete="tel" inputmode="tel" placeholder="例）090-0000-0000" />
+          <p class="err-msg" data-for="f-tel">電話番号を入力してください。</p>
+        </div>
+
+        <div class="field">
+          <label class="flabel" for="f-mileage">現在の走行距離（km）</label>
+          <input type="number" id="f-mileage" name="mileage" inputmode="numeric" min="0" step="1" placeholder="例）85000" />
+          <p class="hint">おおよそで大丈夫です。</p>
+          <p class="err-msg" data-for="f-mileage">現在の走行距離を入力してください。</p>
+        </div>
+      </section>
+
+      <!-- 同意・送信 -->
+      <section class="card rv" aria-labelledby="h-agree">
+        <h2 id="h-agree"><span class="num">3</span>同意確認</h2>
+
+        <div class="field" style="margin-bottom:14px">
+          <label class="consent" id="consent-wrap">
+            <input type="checkbox" id="c-privacy" name="agreePrivacy" />
+            <span><span class="nb">個人情報の取り扱いに</span><span class="nb">同意します</span></span>
+          </label>
+          <p class="hint"><span class="nb">入力内容と写真は、車検代行の</span><span class="nb">手続きにのみ使います。</span></p>
+          <p class="err-msg" data-for="consent">同意のチェックを入れてください。</p>
+        </div>
+      </section>
+
+      <div class="submit-area rv">
+        <div class="notice" id="notice" role="status" aria-live="polite"></div>
+        <button type="submit" id="submitBtn">送信する</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="doneView" hidden>
+    <section class="card done-card" aria-labelledby="h-done">
+      <div class="done-icon" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5.2 5L20 6.8" stroke="#7ed491" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <h2 id="h-done">受付完了</h2>
+      <p><span class="nb">送信ありがとうございました。</span><span class="nb">受付が完了しました。</span></p>
+      <p><span class="nb">送信内容を確認し、</span><span class="nb">折り返しLINEでご連絡します。</span></p>
+      <button type="button" id="closeBtn" class="photo-btn" style="border-style:solid" hidden>LINEに戻る</button>
+    </section>
+  </div>
+
+  <footer class="copyright">© 2027 .Jam All Rights Reserved</footer>
+
+</div>
+
+<script>
+  (function () {
+    var form = document.getElementById("shakenForm");
+    var btn = document.getElementById("submitBtn");
+    var notice = document.getElementById("notice");
+
+    var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    /* タイトルは2行構成（ロゴ行＋太字の2行目）でCSSアニメーションのみ。
+       以前の1文字ずつ分割する処理は、行ごとの書体を壊すので行わない */
+
+    /* 入力中は周りの動きを抑える */
+    form.addEventListener("focusin", function () { document.body.classList.add("is-typing"); });
+    form.addEventListener("focusout", function () {
+      setTimeout(function () {
+        if (!form.contains(document.activeElement)) document.body.classList.remove("is-typing");
+      }, 0);
+    });
+
+    /* スクロールでバウンド表示（.rv要素・順番にずらす） */
+    var rvEls = document.querySelectorAll(".rv");
+    rvEls.forEach(function (el, i) { el.style.setProperty("--d", (i * 0.14) + "s"); });
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) {
+            en.target.classList.add("on");
+            io.unobserve(en.target);
+          }
+        });
+      }, { threshold: 0.12 });
+      rvEls.forEach(function (el) { io.observe(el); });
+    } else {
+      rvEls.forEach(function (el) { el.classList.add("on"); });
+    }
+
+    var mileageEl = document.getElementById("f-mileage");
+
+    /* ============ 写真（プレビュー付きファイル入力） ============ */
+    var photoState = { estimate: [], shakensho: [], jibaiseki: [], nozei: [] };
+    var photoMax = { estimate: 1, shakensho: 2, jibaiseki: 1, nozei: 1 };
+    /* 車検証が1枚だけのとき、確認の案内を出したら true。次の送信で通す */
+    var oneShakenshoOk = false;
+    var photoLabel = { estimate: "見積書", shakensho: "車検証", jibaiseki: "自賠責", nozei: "納税証明書" };
+
+    function renderPhotos(key) {
+      var pv = document.getElementById("pv-" + key);
+      var pc = document.getElementById("pc-" + key);
+      var btnLabel = document.querySelector('button.photo-btn[data-photo="' + key + '"]');
+      pv.innerHTML = "";
+      photoState[key].forEach(function (item, idx) {
+        var d = document.createElement("div");
+        d.className = "thumb";
+        var img = document.createElement("img");
+        img.src = item.url;
+        img.alt = photoLabel[key] + "の写真 " + (idx + 1) + "枚目";
+        var rm = document.createElement("button");
+        rm.type = "button";
+        rm.textContent = "×";
+        rm.setAttribute("aria-label", photoLabel[key] + "の写真" + (idx + 1) + "枚目を削除");
+        rm.addEventListener("click", function () {
+          URL.revokeObjectURL(item.url);
+          photoState[key].splice(idx, 1);
+          renderPhotos(key);
+        });
+        d.appendChild(img);
+        d.appendChild(rm);
+        pv.appendChild(d);
+      });
+      if (key === "shakensho") oneShakenshoOk = false;
+      var n = photoState[key].length;
+      if (n > 0) {
+        pc.textContent = photoLabel[key] + "：" + n + "枚 選択中";
+        pc.classList.add("show");
+      } else {
+        pc.textContent = "";
+        pc.classList.remove("show");
+      }
+      if (btnLabel) btnLabel.classList.toggle("done", n > 0);
+      /* 写真が入ったら、その項目のエラー表示は消す */
+      if (n > 0 && btnLabel) {
+        btnLabel.classList.remove("invalid");
+        showErr("photo-" + key, false);
+      }
+    }
+
+    /* ボタンを押したときだけファイル入力を動的に作って開く。
+       静的な隠し入力を置かないので、誤って触れる部品が残らない */
+    document.querySelectorAll("button.photo-btn").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var key = b.getAttribute("data-photo");
+        var input = document.createElement("input");
+        input.type = "file";
+        input.accept = "image/*";
+        /* capture は付けない（付けるとカメラだけが開き、保存済みの写真を選べない） */
+        if (photoMax[key] > 1) input.multiple = true;
+        input.className = "picker";
+        input.setAttribute("aria-hidden", "true");
+        input.tabIndex = -1;
+        var cleaned = false;
+        function cleanup() {
+          if (cleaned) return;
+          cleaned = true;
+          window.removeEventListener("focus", onFocusBack);
+          if (input.parentNode) input.parentNode.removeChild(input);
+        }
+        function onFocusBack() {
+          /* ピッカーを閉じて戻ってきたら、選ばれていなければ後始末 */
+          setTimeout(function () { if (!input.files || input.files.length === 0) cleanup(); }, 600);
+        }
+        input.addEventListener("change", function () {
+          var files = Array.prototype.slice.call(input.files || []);
+          files.slice(0, photoMax[key]).forEach(function (f) {
+            /* 上限いっぱいなら、新しい写真が選ばれた時点で古いものと入れ替える。
+               キャンセルしたときは元の写真が残る */
+            if (photoState[key].length >= photoMax[key]) {
+              var old = photoState[key].shift();
+              if (old) URL.revokeObjectURL(old.url);
+            }
+            photoState[key].push({ file: f, url: URL.createObjectURL(f) });
+          });
+          renderPhotos(key);
+          if (key === "shakensho" && files.length) readOwner();
+          cleanup();
+        });
+        input.addEventListener("cancel", cleanup);
+        window.addEventListener("focus", onFocusBack);
+        document.body.appendChild(input);
+        input.click();
+      });
+    });
+
+    /* 納税証明書：ネット支払いのチェックを入れたら、
+       写真未選択のエラー表示はその場で消す */
+    var nozeiOnlineEl = document.getElementById("c-nozei-online");
+    if (nozeiOnlineEl) {
+      nozeiOnlineEl.addEventListener("change", function () {
+        if (nozeiOnlineEl.checked) {
+          var nBtn = document.querySelector('button.photo-btn[data-photo="nozei"]');
+          if (nBtn) nBtn.classList.remove("invalid");
+          showErr("photo-nozei", false);
+        }
+      });
+    }
+
+    /* ============ 検証 ============ */
+    function showErr(id, on) {
+      var msgs = document.querySelectorAll('.err-msg[data-for="' + id + '"]');
+      msgs.forEach(function (m) { m.classList.toggle("show", on); });
+    }
+    function markInvalid(el, on) {
+      if (el) el.classList.toggle("invalid", on);
+    }
+
+    function validate() {
+      var ok = true;
+      var firstBad = null;
+
+      /* 写真は各種類1枚以上必要。未選択のボタンは赤く示す。
+         ただし納税証明書は「ネットで支払ったので証明書がありません」に
+         チェックが入っていれば写真なしでよい */
+      var nozeiOnline = document.getElementById("c-nozei-online");
+      Object.keys(photoState).forEach(function (key) {
+        var pBtn = document.querySelector('button.photo-btn[data-photo="' + key + '"]');
+        var pBad = photoState[key].length === 0;
+        if (key === "nozei" && nozeiOnline && nozeiOnline.checked) pBad = false;
+        markInvalid(pBtn, pBad); showErr("photo-" + key, pBad);
+        if (pBad) { ok = false; firstBad = firstBad || pBtn; }
+      });
+
+      var name = document.getElementById("f-name");
+      var nameBad = name.value.trim() === "";
+      markInvalid(name, nameBad); showErr("f-name", nameBad);
+      if (nameBad) { ok = false; firstBad = firstBad || name; }
+
+      var address = document.getElementById("f-address");
+      var addressBad = address.value.trim() === "";
+      markInvalid(address, addressBad); showErr("f-address", addressBad);
+      if (addressBad) { ok = false; firstBad = firstBad || address; }
+
+      var tel = document.getElementById("f-tel");
+      /* 全角で入力された数字も受け付ける */
+      if (tel.value.normalize) tel.value = tel.value.normalize("NFKC");
+      var telDigits = tel.value.replace(/[^0-9]/g, "");
+      var telBad = tel.value.trim() === "" || telDigits.length < 9;
+      markInvalid(tel, telBad); showErr("f-tel", telBad);
+      if (telBad) { ok = false; firstBad = firstBad || tel; }
+
+      var mileageBad = mileageEl.value.trim() === "" || isNaN(Number(mileageEl.value)) || Number(mileageEl.value) < 0;
+      markInvalid(mileageEl, mileageBad); showErr("f-mileage", mileageBad);
+      if (mileageBad) { ok = false; firstBad = firstBad || mileageEl; }
+
+      var consent = document.getElementById("c-privacy");
+      var consentBad = !consent.checked;
+      var consentWrap = document.getElementById("consent-wrap");
+      consentWrap.classList.toggle("invalid", consentBad);
+      showErr("consent", consentBad);
+      if (consentBad) { ok = false; firstBad = firstBad || consentWrap; }
+
+      if (firstBad) firstBad.scrollIntoView({ behavior: "smooth", block: "center" });
+      return ok;
+    }
+
+    /* 入力したらエラー表示を消す */
+    form.addEventListener("input", function (e) {
+      if (e.target.classList) e.target.classList.remove("invalid");
+      if (e.target.id) showErr(e.target.id, false);
+      if (e.target.type === "checkbox") {
+        showErr("consent", false);
+        var wrap = e.target.closest(".consent");
+        if (wrap) wrap.classList.remove("invalid");
+      }
+    });
+
+    /* ============ LINE連携（LIFF） ============ */
+    /* ★LINE DevelopersでLIFFアプリを作ったら、LIFF IDをここに入れる。
+       例）"1234567890-AbcdEfgh"　空のままならLINE連携なしで動く */
+    var LIFF_ID = "2012601895-eUWSBkYa";
+    var lineReady = false;
+
+    var lineInit = (async function () {
+      if (!LIFF_ID) return;
+      try {
+        await new Promise(function (resolve, reject) {
+          var s = document.createElement("script");
+          s.src = "https://static.line-scdn.net/liff/edge/2/sdk.js";
+          s.charset = "utf-8";
+          s.onload = resolve;
+          s.onerror = function () { reject(new Error("LIFF SDK load failed")); };
+          document.head.appendChild(s);
+        });
+        await window.liff.init({ liffId: LIFF_ID });
+        if (!window.liff.isLoggedIn()) {
+          /* LINEの外のブラウザで開かれたときは、LINEログインを1度だけ案内する */
+          var tried = false;
+          try { tried = sessionStorage.getItem("lineLoginTried") === "1"; sessionStorage.setItem("lineLoginTried", "1"); } catch (e) { tried = true; }
+          if (!tried) window.liff.login({ redirectUri: location.href });
+          return;
+        }
+        lineReady = true;
+        document.getElementById("autoNote").hidden = false;
+        readOwner();
+        var profile = await window.liff.getProfile();
+        var st = document.getElementById("lineStatus");
+        st.textContent = "LINE連携済み：" + profile.displayName + " さん";
+        st.hidden = false;
+      } catch (err) {
+        if (window.console) console.warn("LINE連携に失敗:", err);
+      }
+    })();
+
+    async function getLineTokens() {
+      /* 通信が遅くても送信が止まらないよう、最大8秒だけ待つ */
+      await Promise.race([lineInit, new Promise(function (r) { setTimeout(r, 8000); })]);
+      if (!lineReady) return { id: "", access: "" };
+      try { return { id: window.liff.getIDToken() || "", access: window.liff.getAccessToken() || "" }; } catch (e) { return { id: "", access: "" }; }
+    }
+
+    /* ============ 車検証から名前・住所を自動入力 ============ */
+    var ownerSeq = 0;
+    var autoFilled = {};
+    async function readOwner() {
+      if (!lineReady || !photoState.shakensho.length) return;
+      var seq = ++ownerSeq;
+      var st = document.getElementById("ownerStatus");
+      st.textContent = "車検証から名前・住所を読み取り中…";
+      st.hidden = false;
+      var data = null;
+      try {
+        var imgs = [];
+        var items = photoState.shakensho.slice();
+        for (var i = 0; i < items.length; i++) imgs.push(await fileToJpegBase64(items[i].file));
+        var line = await getLineTokens();
+        var res = await fetch(GAS_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "shaken.owner", lineIdToken: line.id, lineAccessToken: line.access, photos: imgs })
+        });
+        data = await res.json();
+      } catch (err) { data = null; }
+      if (seq !== ownerSeq) return; /* 写真が変わったら古い結果は使わない */
+      if (!data || data.ok !== true) {
+        st.textContent = "名前・住所は、下の欄に入力してください。";
+        return;
+      }
+      /* お客様が自分で入力した内容は上書きしない */
+      [["f-name", data.name], ["f-address", data.address]].forEach(function (p) {
+        var el = document.getElementById(p[0]);
+        if (!p[1] || (el.value.trim() !== "" && el.value !== autoFilled[p[0]])) return;
+        el.value = autoFilled[p[0]] = p[1];
+        markInvalid(el, false); showErr(p[0], false);
+      });
+      st.textContent = "車検証を読み取りました。名前・住所を確認して、違うところは直してください。";
+    }
+
+    document.getElementById("closeBtn").addEventListener("click", function () { window.liff.closeWindow(); });
+
+    /* ============ 受信係（GAS）への送信 ============ */
+    var GAS_URL = "https://script.google.com/macros/s/AKfycbwCmJwuy4q2mLlY-zBnwarV2iA0xN3-4UJYSWHtBm_6YuXNl0BtMv1MvIrR7pjPxaSo/exec";
+
+    function generateUUID() {
+      if (window.crypto && typeof window.crypto.randomUUID === "function") {
+        return window.crypto.randomUUID();
+      }
+      var buf = new Uint8Array(16);
+      if (window.crypto && window.crypto.getRandomValues) {
+        window.crypto.getRandomValues(buf);
+      } else {
+        for (var i = 0; i < 16; i++) buf[i] = Math.floor(Math.random() * 256);
+      }
+      buf[6] = (buf[6] & 0x0f) | 0x40;
+      buf[8] = (buf[8] & 0x3f) | 0x80;
+      var hex = [];
+      for (var j = 0; j < 16; j++) hex.push(("0" + buf[j].toString(16)).slice(-2));
+      return hex.slice(0, 4).join("") + "-" + hex.slice(4, 6).join("") + "-" +
+        hex.slice(6, 8).join("") + "-" + hex.slice(8, 10).join("") + "-" +
+        hex.slice(10, 16).join("");
+    }
+    /* answerId はページ表示ごとに1つ発行し、再送信でも同じ値を使う
+       （受信係側で重複送信を判定するため） */
+    var answerId = generateUUID();
+    var submitting = false;
+
+    /* 写真を長辺1600px程度へ縮小してJPEG化し、base64文字列で返す */
+    function fileToJpegBase64(file) {
+      return new Promise(function (resolve, reject) {
+        var url = URL.createObjectURL(file);
+        var img = new Image();
+        img.onload = function () {
+          try {
+            var w = img.naturalWidth || img.width;
+            var h = img.naturalHeight || img.height;
+            if (!w || !h) { URL.revokeObjectURL(url); reject(new Error("image size unknown")); return; }
+            var maxSide = 1600;
+            var scale = Math.min(1, maxSide / Math.max(w, h));
+            var cw = Math.max(1, Math.round(w * scale));
+            var ch = Math.max(1, Math.round(h * scale));
+            var canvas = document.createElement("canvas");
+            canvas.width = cw;
+            canvas.height = ch;
+            var ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, cw, ch);
+            URL.revokeObjectURL(url);
+            var dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+            var comma = dataUrl.indexOf(",");
+            resolve(comma >= 0 ? dataUrl.slice(comma + 1) : dataUrl);
+          } catch (err) {
+            URL.revokeObjectURL(url);
+            reject(err);
+          }
+        };
+        img.onerror = function () {
+          URL.revokeObjectURL(url);
+          reject(new Error("image load failed"));
+        };
+        img.src = url;
+      });
+    }
+
+    function setSubmitting(on) {
+      submitting = on;
+      btn.disabled = on;
+      btn.textContent = on ? "送信中…" : "送信する";
+    }
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (submitting) return;
+      notice.classList.remove("show", "error");
+
+      if (!validate()) {
+        /* 未入力の項目は赤く示し、validate() が最初の未入力の場所まで
+           スクロールする。お知らせ文も出しておく（スクロールは項目側を優先） */
+        notice.textContent = "未入力の項目があります。赤く表示された項目をすべて入力してください。";
+        notice.classList.add("show", "error");
+        return;
+      }
+
+      if (photoState.shakensho.length === 1 && !oneShakenshoOk) {
+        oneShakenshoOk = true;
+        notice.textContent = "車検証の写真が1枚だけです。2枚ある方は追加してください。1枚しかない方は、もう一度「送信する」を押してください。";
+        notice.classList.add("show");
+        notice.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+
+      setSubmitting(true);
+
+      (async function () {
+        try {
+          var nozeiOnline = document.getElementById("c-nozei-online");
+          var taxNetPaid = !!(nozeiOnline && nozeiOnline.checked);
+
+          var photos = {};
+          photos.estimate = photoState.estimate.length ? await fileToJpegBase64(photoState.estimate[0].file) : "";
+          photos.shaken1 = photoState.shakensho.length > 0 ? await fileToJpegBase64(photoState.shakensho[0].file) : "";
+          photos.shaken2 = photoState.shakensho.length > 1 ? await fileToJpegBase64(photoState.shakensho[1].file) : "";
+          photos.jibaiseki = photoState.jibaiseki.length ? await fileToJpegBase64(photoState.jibaiseki[0].file) : "";
+          photos.tax = taxNetPaid ? "" : (photoState.nozei.length ? await fileToJpegBase64(photoState.nozei[0].file) : "");
+
+          var mileageVal = Number(mileageEl.value);
+          var payload = {
+            form: "shaken",
+            answerId: answerId,
+            name: document.getElementById("f-name").value.trim(),
+            address: document.getElementById("f-address").value.trim(),
+            phone: document.getElementById("f-tel").value.trim(),
+            mileage: isNaN(mileageVal) ? mileageEl.value.trim() : mileageVal,
+            agreePrivacy: document.getElementById("c-privacy").checked,
+            submittedAt: new Date().toISOString(),
+            photos: photos
+          };
+          if (taxNetPaid) payload.taxNetPaid = true;
+          /* 送信者のLINE。本人確認は受信係（GAS）がこのトークンでLINEに問い合わせて行う。
+             取れなかったときは空のまま送る（受信係で「LINE未確認」として扱う） */
+          var line = await getLineTokens();
+          payload.lineIdToken = line.id;
+          payload.lineAccessToken = line.access;
+
+          var res = await fetch(GAS_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+          var data = null;
+          try { data = await res.json(); } catch (parseErr) { data = null; }
+
+          /* duplicate は前の送信が届いていた場合なので、受付完了として扱う */
+          if (data && (data.ok === true || data.error === "duplicate")) {
+            document.getElementById("formView").hidden = true;
+            var doneView = document.getElementById("doneView");
+            doneView.hidden = false;
+            if (lineReady && window.liff.isInClient()) document.getElementById("closeBtn").hidden = false;
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            return;
+          }
+          throw new Error("send failed");
+        } catch (err) {
+          notice.textContent = /^image/.test(err && err.message)
+            ? "読み込めない写真があります。写真を選び直すか、撮り直してください。"
+            : "送信に失敗しました。時間をおいて再度お試しください。";
+          notice.classList.add("show", "error");
+          notice.scrollIntoView({ behavior: "smooth", block: "center" });
+          setSubmitting(false);
+        }
+      })();
+    });
+  })();
+</script>
+</body>
+</html>
