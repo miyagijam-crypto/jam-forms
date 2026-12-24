@@ -701,6 +701,7 @@
       <div id="oaAsk" hidden>
         <p><span class="nb">最後に、下のボタンを押し、</span><span class="nb">開いた画面で送信してください。</span></p>
         <button type="button" id="oaBtn" class="photo-btn" style="border-style:solid; margin-bottom:12px">公式LINEに知らせる</button>
+        <p id="oaWhy" style="font-size:11px; opacity:.6; margin:0 0 12px"></p>
       </div>
       <button type="button" id="closeBtn" class="photo-btn" style="border-style:solid" hidden>LINEに戻る</button>
     </section>
@@ -929,6 +930,12 @@
        例）"1234567890-AbcdEfgh"　空のままならLINE連携なしで動く */
     var LIFF_ID = "2012601895-eUWSBkYa";
     var lineReady = false;
+    /* 公式LINEに置いた専用リンク（?from=oa）で開いたか。LINEの準備中にURLが変わることがあるので、開いた時点でも控える */
+    function hasOaMark() {
+      var q = new URLSearchParams(location.search);
+      return q.get("from") === "oa" || /[?&]from=oa(&|$)/.test(q.get("liff.state") || "");
+    }
+    var fromOa = hasOaMark();
 
     var lineInit = (async function () {
       if (!LIFF_ID) return;
@@ -950,6 +957,7 @@
           return;
         }
         lineReady = true;
+        fromOa = fromOa || hasOaMark();
         document.getElementById("autoNote").hidden = false;
         readOwner();
         var profile = await window.liff.getProfile();
@@ -1014,22 +1022,28 @@
     /* 自動で送るのは、公式LINEに置いたリンク（末尾に ?from=oa）から、1対1のトークで開いたときだけ。
        友だちとのトークで開いた人の画面から、その友だちへ送ってしまわないため。
        本文は受付番号だけにして、名前・電話・住所・車の情報は入れない */
-    function openedFromOa() {
+    /* 戻り値 ""＝自動で送れる。それ以外は送れない理由（完了画面に小さく出す） */
+    function whyNotAuto() {
       try {
+        if (!lineReady) return "L1";
+        if (!window.liff.isInClient()) return "L2";
+        if (!fromOa) return "L3";
         var c = window.liff.getContext();
-        return lineReady && window.liff.isInClient() && !!c && c.type === "utou" &&
-          new URLSearchParams(location.search).get("from") === "oa";
-      } catch (e) { return false; }
+        return c && c.type === "utou" ? "" : "L4-" + ((c && c.type) || "none");
+      } catch (e) { return "L5"; }
     }
     async function tellOa(receipt) {
       oaText = "車検の依頼を送信しました" + (/^K-[0-9-]+$/.test(receipt || "") ? "（受付番号 " + receipt + "）" : "");
-      if (openedFromOa()) {
+      var why = whyNotAuto();
+      for (var i = 0; !why && i < 2; i++) { /* 失敗したら、少し待って1度だけ送り直す */
         try {
+          if (i) await new Promise(function (r) { setTimeout(r, 1000); });
           await window.liff.sendMessages([{ type: "text", text: oaText }]);
           document.getElementById("oaSent").hidden = false;
           return;
-        } catch (err) { if (window.console) console.warn("公式LINEへ送れませんでした"); }
+        } catch (err) { if (i) why = "S-" + String((err && err.code) || "ERROR").replace(/[^\w-]/g, "").slice(0, 30); }
       }
+      document.getElementById("oaWhy").textContent = "確認用の番号：" + why;
       if (OA_ID) document.getElementById("oaAsk").hidden = false;
     }
     document.getElementById("oaBtn").addEventListener("click", function () {
