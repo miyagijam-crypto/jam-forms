@@ -697,6 +697,11 @@
       <h2 id="h-done">受付完了</h2>
       <p><span class="nb">送信ありがとうございました。</span><span class="nb">受付が完了しました。</span></p>
       <p><span class="nb">送信内容を確認し、</span><span class="nb">折り返しLINEでご連絡します。</span></p>
+      <p id="oaSent" role="status" hidden><span class="nb">公式LINEのトークに、</span><span class="nb">受付のお知らせを送りました。</span></p>
+      <div id="oaAsk" hidden>
+        <p><span class="nb">最後に、下のボタンを押し、</span><span class="nb">開いた画面で送信してください。</span></p>
+        <button type="button" id="oaBtn" class="photo-btn" style="border-style:solid; margin-bottom:12px">公式LINEに知らせる</button>
+      </div>
       <button type="button" id="closeBtn" class="photo-btn" style="border-style:solid" hidden>LINEに戻る</button>
     </section>
   </div>
@@ -1002,6 +1007,35 @@
 
     document.getElementById("closeBtn").addEventListener("click", function () { window.liff.closeWindow(); });
 
+    /* ============ 送信後、公式LINEのトークへ知らせる ============ */
+    /* ★公式LINEのID（@から始まる）。空のままなら「公式LINEに知らせる」ボタンは出さない */
+    var OA_ID = "";
+    var oaText = "";
+    /* 自動で送るのは、公式LINEに置いたリンク（末尾に ?from=oa）から、1対1のトークで開いたときだけ。
+       友だちとのトークで開いた人の画面から、その友だちへ送ってしまわないため。
+       本文は受付番号だけにして、名前・電話・住所・車の情報は入れない */
+    function openedFromOa() {
+      try {
+        var c = window.liff.getContext();
+        return lineReady && window.liff.isInClient() && !!c && c.type === "utou" &&
+          new URLSearchParams(location.search).get("from") === "oa";
+      } catch (e) { return false; }
+    }
+    async function tellOa(receipt) {
+      oaText = "車検の依頼を送信しました" + (/^K-[0-9-]+$/.test(receipt || "") ? "（受付番号 " + receipt + "）" : "");
+      if (openedFromOa()) {
+        try {
+          await window.liff.sendMessages([{ type: "text", text: oaText }]);
+          document.getElementById("oaSent").hidden = false;
+          return;
+        } catch (err) { if (window.console) console.warn("公式LINEへ送れませんでした"); }
+      }
+      if (OA_ID) document.getElementById("oaAsk").hidden = false;
+    }
+    document.getElementById("oaBtn").addEventListener("click", function () {
+      location.href = "https://line.me/R/oaMessage/" + encodeURIComponent(OA_ID) + "/?" + encodeURIComponent(oaText);
+    });
+
     /* ============ 受信係（GAS）への送信 ============ */
     var GAS_URL = "https://script.google.com/macros/s/AKfycbwCmJwuy4q2mLlY-zBnwarV2iA0xN3-4UJYSWHtBm_6YuXNl0BtMv1MvIrR7pjPxaSo/exec";
 
@@ -1139,6 +1173,7 @@
             doneView.hidden = false;
             if (lineReady && window.liff.isInClient()) document.getElementById("closeBtn").hidden = false;
             window.scrollTo({ top: 0, behavior: "smooth" });
+            tellOa(data.receipt);
             return;
           }
           throw new Error("send failed");
