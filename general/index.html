@@ -530,7 +530,7 @@
             <input type="checkbox" id="c-privacy" name="agreePrivacy" />
             <span><span class="nb">個人情報の取り扱いに</span><span class="nb">同意します</span></span>
           </label>
-          <p class="hint"><span class="nb">入力内容は、.Jamのご案内と</span><span class="nb">ご連絡にのみ使います。</span><span class="nb">車検の時期の</span><span class="nb">お知らせに使います。</span></p>
+          <p class="hint"><span class="nb">入力内容は、.Jamのご案内と</span><span class="nb">ご連絡にのみ使います。</span><span class="nb">車検の時期の</span><span class="nb">お知らせに使います。</span><span class="nb">行ったお店と日時</span><span class="nb">投稿の記録も残ります。</span></p>
           <p class="err-msg" data-for="consent">同意のチェックを入れてください。</p>
         </div>
       </section>
@@ -602,9 +602,9 @@
         });
         await window.liff.init({ liffId: opt.liffId });
         if (!window.liff.isLoggedIn()) { /* LINEの外で開いたときは、1度だけログインを案内する */
-          var tried = true;
-          try { tried = sessionStorage.getItem("jamLineTried") === "1"; sessionStorage.setItem("jamLineTried", "1"); } catch (e) {}
-          if (!tried) window.liff.login({ redirectUri: location.href });
+          var tried = true; /* noLogin：だれでも見られる画面（特典）では、ログインを求めない */
+          if (!opt.noLogin) try { tried = sessionStorage.getItem("jamLineTried") === "1"; sessionStorage.setItem("jamLineTried", "1"); } catch (e) {}
+          if (!tried && !opt.noLogin) window.liff.login({ redirectUri: location.href });
           return;
         }
         ready = true;
@@ -674,7 +674,7 @@
 </script>
 <script>
   /* 登録フォームのLIFF ID。空の間はLINEとひも付けずに登録する */
-  var JAM_FORM_LIFF_ID = "";
+  var JAM_FORM_LIFF_ID = "2012601895-Ya8m39TI";
   window.JamLine.start({ liffId: JAM_FORM_LIFF_ID, lineNameInput: "f-line-name", doneBox: "jamLineBox" });
   (function () {
     var form = document.getElementById("userForm");
