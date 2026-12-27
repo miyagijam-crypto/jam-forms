@@ -1,0 +1,893 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>.Jam 一般ユーザー登録フォーム</title>
+<meta name="robots" content="noindex" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    color-scheme: dark;
+    --accent:#d2364a;
+    --accent-strong:#e05266;
+    --accent-soft:#4a262e;
+    --bg:#2a1d24;
+    --bg-tint:#2a1d24;
+    --surface:#37262e;
+    --ink:#ffffff;
+    --muted:#cdbcc6;
+    --border:#5a4350;
+    --input-bg:#42303b;
+    --input-border:#6d5563;
+    --error:#ff8a96;
+    --ok:#7ed491;
+    --ok-bg:#4a2a2e;
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+    /* フォント統一（使う予定の.Jamページ共通）：
+       見出し・ロゴ＝Mochiy Pop One／本文＝Zen Maru Gothic */
+    --font-display:"Mochiy Pop One","Zen Maru Gothic",sans-serif;
+    --font-body:"Zen Maru Gothic","Hiragino Maru Gothic ProN",
+      "Hiragino Sans","Yu Gothic UI","Yu Gothic",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%; background:#2a1d24}
+  body{
+    margin:0;
+    background:var(--bg-tint);
+    color:var(--ink);
+    font-family:var(--font-body);
+    line-height:1.65;
+    font-size:16px;
+  }
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:44px}
+  /* ---- 動く背景：Instagram投稿案内（jam-tou-gao-an-nei）と統一 ----
+     上の赤いバー・ドット・リング・オーブの色・形・配置・速度は投稿案内と同一 */
+  .topbar{
+    position:relative; z-index:1;
+    height:7px;
+    background:linear-gradient(90deg,var(--accent),var(--accent-strong),#ff8a96,var(--accent));
+    background-size:300% 100%;
+    animation:barSlide 2.8s linear infinite;
+  }
+  @keyframes barSlide{from{background-position:0 0}to{background-position:300% 0}}
+  .bg-deco{position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden}
+  .bg-deco .dots{
+    position:absolute; inset:-80px;
+    background-image:radial-gradient(rgba(224,82,102,.28) 2.6px, transparent 3px);
+    background-size:32px 32px;
+    animation:dotDrift 7s linear infinite;
+  }
+  .bg-deco .dots.dots2{
+    background-image:radial-gradient(rgba(255,138,150,.18) 1.8px, transparent 2.2px);
+    background-size:52px 52px;
+    animation:dotDrift2 11s linear infinite reverse;
+    opacity:.9;
+  }
+  @keyframes dotDrift{from{transform:translate(0,0)}to{transform:translate(32px,64px)}}
+  @keyframes dotDrift2{from{transform:translate(0,0)}to{transform:translate(-52px,52px)}}
+  .bg-deco .ring{
+    position:absolute; border-radius:50%;
+    border:2px solid rgba(210,54,74,.38);
+    animation:ringFloat 5.5s ease-in-out infinite;
+  }
+  .bg-deco .ring.r1{width:300px; height:300px; top:-110px; right:-90px}
+  .bg-deco .ring.r2{width:210px; height:210px; bottom:8%; left:-80px; border-color:rgba(224,82,102,.30); animation-duration:7s; animation-delay:-2s}
+  .bg-deco .ring.r3{width:120px; height:120px; top:42%; right:-40px; animation-duration:4.5s; animation-delay:-1s}
+  .bg-deco .ring.r4{width:76px; height:76px; top:18%; left:6%; border-color:rgba(255,138,150,.35); animation-duration:6s; animation-delay:-3s}
+  @keyframes ringFloat{0%,100%{transform:translateY(0) scale(1) rotate(0deg)}50%{transform:translateY(-34px) scale(1.08) rotate(8deg)}}
+  .bg-deco .orb{
+    position:absolute; border-radius:50%;
+    filter:blur(2px);
+    animation:orbFloat 8s ease-in-out infinite;
+  }
+  .bg-deco .orb.o1{width:150px; height:150px; top:8%; left:-50px; background:radial-gradient(circle at 35% 35%, rgba(224,82,102,.42), rgba(210,54,74,.06) 68%, transparent 72%)}
+  .bg-deco .orb.o2{width:220px; height:220px; bottom:-60px; right:-60px; background:radial-gradient(circle at 40% 40%, rgba(255,138,150,.34), rgba(210,54,74,.05) 66%, transparent 72%); animation-duration:10s; animation-delay:-3s}
+  .bg-deco .orb.o3{width:90px; height:90px; top:58%; left:12%; background:radial-gradient(circle at 40% 40%, rgba(224,82,102,.36), transparent 70%); animation-duration:6.5s; animation-delay:-1.5s}
+  @keyframes orbFloat{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(22px,-28px) scale(1.12)}66%{transform:translate(-14px,16px) scale(.94)}}
+  /* typing: calm the background so input stays easy */
+  body.is-typing .bg-deco .dots,
+  body.is-typing .bg-deco .ring,
+  body.is-typing .bg-deco .orb,
+  body.is-typing .topbar{animation-play-state:paused}
+  body.is-typing header.hero::after{animation-play-state:paused}
+  /* ---- scroll reveal: bouncy entrance, staggered by JS (--d) ---- */
+  .rv.on{animation:cardBounce .85s cubic-bezier(.34,1.56,.64,1) both; animation-delay:var(--d,0s)}
+  @keyframes cardBounce{
+    0%{opacity:0; transform:translateY(46px) scale(.92)}
+    55%{opacity:1; transform:translateY(-10px) scale(1.02)}
+    75%{transform:translateY(5px) scale(.995)}
+    100%{opacity:1; transform:translateY(0) scale(1)}
+  }
+  .wrap{
+    max-width:640px;
+    margin:0 auto;
+    padding:20px 16px 48px;
+    position:relative;
+    z-index:1;
+  }
+  /* ---- entrance animation ---- */
+  @keyframes riseIn{
+    from{opacity:0; transform:translateY(14px)}
+    to{opacity:1; transform:translateY(0)}
+  }
+  .anim{opacity:0; animation:riseIn .55s ease forwards}
+  .d1{animation-delay:.05s}
+  /* タイトルの下線はガイドのヒーローと同じ太い赤いルールが伸びる */
+  header.hero h1{position:relative; padding-bottom:30px}
+  header.hero h1::after{
+    content:""; position:absolute; left:0; bottom:0;
+    height:14px; width:0; border-radius:7px;
+    background:var(--accent);
+    animation:heroLine 0.6s ease .3s forwards;
+  }
+  @keyframes heroLine{from{width:0}to{width:128px}}
+  .card.rv.on h2 .num{animation:numPop .6s cubic-bezier(.34,1.8,.64,1) both; animation-delay:calc(var(--d,0s) + .18s)}
+  @keyframes numPop{0%{transform:scale(.4) rotate(-14deg)}60%{transform:scale(1.35) rotate(6deg)}100%{transform:scale(1) rotate(0deg)}}
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation:none !important; transition:none !important}
+    .anim,.rv{opacity:1 !important}
+    header.hero h1::after{width:128px}
+  }
+  header.hero{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:18px;
+    box-shadow:var(--shadow);
+    padding:30px 20px 26px;
+    text-align:left;
+    position:relative;
+    overflow:hidden;
+  }
+  /* ガイドのヒーローと同じ装飾サークル：左上に大きな塗りの円 */
+  header.hero::before{
+    content:"";
+    position:absolute; width:176px; height:176px; border-radius:50%;
+    background:rgba(210,54,74,.16);
+    top:-72px; left:-58px;
+    pointer-events:none;
+  }
+  header.hero::after{
+    content:"";
+    position:absolute; width:170px; height:170px;
+    border:2px solid rgba(210,54,74,.45); border-radius:50%;
+    top:-70px; right:-50px;
+    animation:ringFloat 5.5s ease-in-out infinite;
+    pointer-events:none;
+  }
+  /* 装飾サークル：小さな塗りの円（ガイドの右上の丸と同じ） */
+  header.hero .deco-dot{
+    position:absolute; width:46px; height:46px; border-radius:50%;
+    background:rgba(210,54,74,.20);
+    top:64px; right:26px;
+    pointer-events:none;
+  }
+  /* ガイドのヒーローと同じ、字間を広げた英語の小ラベル（前に短い赤ダッシュ） */
+  .hero-label{
+    position:relative;
+    display:flex; align-items:center; gap:14px;
+    margin:0 0 16px;
+    font-size:12.5px; font-weight:800;
+    letter-spacing:.38em;
+    color:#ff8a96;
+    text-transform:uppercase;
+    white-space:nowrap;
+  }
+  .hero-label::before{
+    content:""; flex:none;
+    width:36px; height:5px; border-radius:3px;
+    background:var(--accent);
+  }
+  /* ページタイトル：
+     1行目＝控えめな白い太字ロゴ「.Jam」＋小さく薄い「ドットジャム」
+     2行目＝大きめの中抜き文字（縁だけピンク、中は背景色で塗る） */
+  h1{
+    position:relative;
+    margin:0;
+    line-height:1.05;
+    font-family:var(--font-display);
+    font-weight:400;
+    letter-spacing:.03em;
+  }
+  h1 .logo-line{
+    display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;
+    animation:riseIn .55s ease .08s both;
+  }
+  h1 .logo-main{
+    font-size:clamp(30px,8vw,44px);
+    line-height:1;
+    color:#ffffff;
+    letter-spacing:.01em;
+    white-space:nowrap;
+  }
+  /* ロゴタイプのドットは赤（ガイドの「.Jam」と同じ） */
+  h1 .logo-dot{color:var(--accent-strong)}
+  h1 .logo-sub{
+    font-size:clamp(13px,3.5vw,18px);
+    font-weight:400;
+    color:var(--muted);
+    letter-spacing:.1em;
+    white-space:nowrap;
+  }
+  h1 .outline-line{
+    display:block;
+    position:relative;
+    margin-top:4px;
+    /* ページ名が長いので、車検フォームより少し小さめにして1行に収める */
+    font-size:clamp(30px,9.2vw,56px);
+    line-height:1.2;
+    font-weight:400;
+    letter-spacing:.04em;
+    white-space:nowrap;
+    animation:riseIn .6s ease .2s both;
+  }
+  /* 中抜き文字は2層で作る：
+     下層＝文字のシルエット全体をピンクで塗った同文（細い同色ストロークで
+     シルエットをわずかに膨らませる。塗りも縁も同じピンクなので、
+     字の内側に線は出ず、塊として見える）
+     上層＝同じ文字をヒーローの背景色（--surface）で塗ったもの。
+     上層が下層の内側を全部覆うので、ピンクが残るのは文字の
+     一番外側にはみ出した細い枠だけになり、字の中は全部背景色になる */
+  h1 .outline-line .ol-back{
+    position:absolute; left:0; top:0;
+    color:#ff8a96;
+    -webkit-text-stroke:2.2px #ff8a96;
+    pointer-events:none;
+  }
+  h1 .outline-line .ol-front{
+    position:relative;
+    color:var(--surface);
+  }
+  .hero-intro{
+    position:relative;
+    margin:16px 0 0;
+    font-size:14px; color:var(--muted);
+    line-height:1.7;
+  }
+  form{margin-top:18px}
+  .card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:18px;
+    box-shadow:var(--shadow);
+    padding:20px 18px 8px;
+    margin-bottom:16px;
+  }
+  /* セクション見出しはガイドの章見出しと同じ様式：太字＋赤い下線（全幅） */
+  .card h2{
+    margin:0 0 12px; font-size:clamp(24px,6.6vw,32px); font-weight:900;
+    display:flex; align-items:center; gap:10px;
+    line-height:1.3;
+    padding-bottom:9px; border-bottom:3px solid var(--accent);
+  }
+  .card h2 .num{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:34px; height:34px; border-radius:50%;
+    background:transparent; color:#ffffff;
+    border:2px solid var(--accent);
+    font-size:16px; font-weight:800; flex:none;
+  }
+  .card .sub{margin:0 0 14px; font-size:13px; color:var(--muted)}
+  .field{margin-bottom:18px}
+  label.flabel{
+    display:block; font-weight:700; font-size:15px; margin-bottom:6px;
+  }
+  /* 任意バッジ：塗りなし・枠線のみ（ブランドの様式に合わせる） */
+  .opt{
+    display:inline-block; vertical-align:2px;
+    margin-left:8px; padding:1px 9px;
+    font-size:11.5px; font-weight:700; letter-spacing:.08em;
+    color:var(--muted);
+    border:1.5px solid var(--input-border);
+    border-radius:999px;
+  }
+  .hint{font-size:12.5px; color:var(--muted); margin:5px 0 0}
+  input[type="text"],select{
+    width:100%;
+    font:inherit; font-size:16px;
+    color:var(--ink);
+    background:var(--input-bg);
+    border:1.5px solid var(--input-border);
+    border-radius:10px;
+    padding:11px 13px;
+    appearance:none; -webkit-appearance:none;
+  }
+  input::placeholder{color:#a99aa3; opacity:1}
+  select{
+    background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23d2364a' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;
+    background-position:right 14px center;
+    padding-right:38px;
+  }
+  input:focus,select:focus{
+    outline:2px solid var(--accent); outline-offset:1px; border-color:var(--accent);
+  }
+  /* 車検満了日：令和の年・月・日を選ぶ3つのセレクトを横並びに */
+  .date-selects{display:flex; gap:8px}
+  .date-selects select{flex:1 1 0; min-width:0}
+  .date-selects select:first-child{flex:1.5 1 0}
+  input.invalid{border-color:var(--error); background:var(--ok-bg)}
+  .err-msg{display:none; color:var(--error); font-size:13px; font-weight:600; margin-top:5px}
+  .err-msg.show{display:block}
+  /* consent */
+  .consent{
+    display:flex; gap:12px; align-items:flex-start;
+    border:1.5px solid var(--input-border);
+    border-radius:12px;
+    padding:14px;
+    margin-bottom:12px;
+    cursor:pointer;
+    min-height:52px;
+    background:var(--input-bg);
+  }
+  .consent input{width:24px; height:24px; margin:2px 0 0; accent-color:var(--accent); flex:none}
+  .consent span{font-size:15px; font-weight:600; line-height:1.55}
+  .consent.invalid{border-color:var(--error); background:var(--ok-bg)}
+  .submit-area{margin-top:6px}
+  .notice{
+    display:none;
+    border:1.5px solid var(--accent);
+    background:var(--accent-soft);
+    color:var(--ink);
+    border-radius:12px;
+    padding:13px 15px;
+    font-size:15px; font-weight:600;
+    margin-bottom:14px;
+  }
+  .notice.show{display:block}
+  .notice.error{border-color:var(--error)}
+  #submitBtn{
+    width:100%;
+    border:2.5px solid var(--accent); cursor:pointer;
+    background:transparent;
+    color:#ffffff;
+    font:inherit; font-size:18px; font-weight:800;
+    border-radius:14px;
+    padding:16px;
+    min-height:58px;
+    box-shadow:0 8px 20px rgba(210,54,74,.18);
+    transition:transform .15s ease, background .15s ease;
+    position:relative;
+    overflow:hidden;
+    isolation:isolate;
+  }
+  #submitBtn:active{transform:scale(.985)}
+  #submitBtn{animation:btnPulse 1.5s ease-in-out infinite}
+  @keyframes btnPulse{
+    0%,100%{box-shadow:0 8px 18px rgba(210,54,74,.18); transform:scale(1)}
+    50%{box-shadow:0 10px 38px rgba(210,54,74,.65), 0 0 0 5px rgba(210,54,74,.14); transform:scale(1.018)}
+  }
+  #submitBtn::after{
+    content:""; position:absolute; top:-10%; bottom:-10%; width:38%;
+    left:-55%; z-index:1; pointer-events:none;
+    background:linear-gradient(100deg, transparent, rgba(255,255,255,.34), transparent);
+    transform:skewX(-18deg);
+    animation:btnShine 2.1s ease-in-out infinite;
+  }
+  @keyframes btnShine{
+    0%,55%{left:-55%}
+    90%,100%{left:125%}
+  }
+  body.is-typing #submitBtn{animation-play-state:paused}
+  body.is-typing #submitBtn::after{animation-play-state:paused}
+  #submitBtn:disabled{opacity:.6; cursor:default; box-shadow:none; animation:none}
+  #submitBtn:disabled::after{display:none}
+  /* ---- 改行バランス：短い文字だけが次の行に落ちないようにする ---- */
+  .nb{white-space:nowrap}
+  .card .sub,
+  .hint,
+  .hero-intro,
+  .notice,
+  .err-msg,
+  .consent span{text-wrap:balance}
+  @media (min-width:560px){
+    .wrap{padding:28px 20px 56px}
+    .card{padding:24px 22px 10px}
+  }
+  /* ---- 登録完了画面：LINE・Instagramの相互フォロー案内 ---- */
+  .done-lead{margin:0 0 18px; text-wrap:balance}
+  .follow-box{
+    border:1.5px solid var(--input-border);
+    border-radius:14px;
+    background:var(--input-bg);
+    padding:16px 16px 6px;
+    margin-bottom:16px;
+  }
+  .follow-box h3{
+    margin:0 0 12px; font-size:17px; font-weight:900; line-height:1.45;
+    text-wrap:balance;
+  }
+  .follow-item{margin-bottom:14px}
+  .follow-item .follow-label{
+    display:inline-block;
+    padding:1px 12px; margin-bottom:6px;
+    font-size:12.5px; font-weight:800; letter-spacing:.08em;
+    color:#ffffff;
+    border:1.5px solid var(--accent);
+    border-radius:999px;
+  }
+  .follow-item p{margin:0; font-size:14.5px; line-height:1.7; text-wrap:balance}
+  .follow-item .account{font-weight:900; white-space:nowrap}
+  /* ---- LINE案内の置き場所（完了画面） ----
+     中身はLINE連携側が差し込む。ボタンは送信ボタンと同じ
+     枠線のみ・白文字の様式に合わせる */
+  #jamLineBox{margin-bottom:16px}
+  .jam-line-btn{
+    display:block; width:100%;
+    border:2.5px solid var(--accent);
+    background:transparent;
+    color:#ffffff;
+    font:inherit; font-size:16px; font-weight:800;
+    text-align:center; text-decoration:none;
+    border-radius:14px;
+    padding:14px 16px;
+    min-height:52px;
+    cursor:pointer;
+    box-shadow:0 8px 20px rgba(210,54,74,.18);
+  }
+  .jam-line-btn:active{transform:scale(.985)}
+  .copyright{
+    margin:8px 0 0;
+    text-align:center;
+    font-size:12px;
+    color:var(--muted);
+    letter-spacing:.04em;
+  }
+</style>
+</head>
+<body>
+<div class="topbar" aria-hidden="true"></div>
+<div class="bg-deco" aria-hidden="true">
+  <div class="dots"></div>
+  <div class="dots dots2"></div>
+  <span class="orb o1"></span>
+  <span class="orb o2"></span>
+  <span class="orb o3"></span>
+  <span class="ring r1"></span>
+  <span class="ring r2"></span>
+  <span class="ring r3"></span>
+  <span class="ring r4"></span>
+</div>
+<div class="wrap">
+
+  <div id="formView">
+    <header class="hero anim d1">
+      <span class="deco-dot" aria-hidden="true"></span>
+      <p class="hero-label">General User</p>
+      <h1><span class="logo-line"><span class="logo-main"><span class="logo-dot">.</span>Jam</span><span class="logo-sub">ドットジャム</span></span><span class="outline-line"><span class="ol-back" aria-hidden="true">一般ユーザー登録</span><span class="ol-front">一般ユーザー登録</span></span></h1>
+      <p class="hero-intro"><span class="nb">.Jamの紹介を広める</span><span class="nb">一般ユーザーの登録フォームです。</span><span class="nb">お知らせやご連絡に使う</span><span class="nb">最小限の情報だけをお聞きします。</span></p>
+    </header>
+
+    <form id="userForm" novalidate>
+      <!-- 登録情報 -->
+      <section class="card rv" aria-labelledby="h-info">
+        <h2 id="h-info"><span class="num">1</span>登録情報</h2>
+
+        <div class="field">
+          <label class="flabel" for="f-name">名前（表示名）</label>
+          <input type="text" id="f-name" name="displayName" autocomplete="name" placeholder="例）山田 太郎" />
+          <p class="err-msg" data-for="f-name">名前を入力してください。</p>
+        </div>
+
+        <div class="field">
+          <label class="flabel" for="f-instagram">Instagramアカウント</label>
+          <input type="text" id="f-instagram" name="instagram" autocomplete="off" autocapitalize="off" placeholder="例）@yamada.taro" />
+          <p class="hint">「@」から始まるユーザー名を入力してください。</p>
+          <p class="err-msg" data-for="f-instagram">Instagramアカウントを入力してください。</p>
+        </div>
+
+        <div class="field">
+          <label class="flabel" for="f-line-name">LINE表示名</label>
+          <input type="text" id="f-line-name" name="lineDisplayName" autocomplete="off" placeholder="例）やまだ たろう" />
+          <p class="err-msg" data-for="f-line-name">LINE表示名を入力してください。</p>
+        </div>
+
+        <div class="field">
+          <label class="flabel" for="f-line-id">LINE ID</label>
+          <input type="text" id="f-line-id" name="lineId" autocomplete="off" autocapitalize="off" placeholder="例）yamada_taro" />
+          <p class="hint">LINEの「設定 → プロフィール」で確認できるIDです。</p>
+          <p class="err-msg" data-for="f-line-id">LINE IDを入力してください。</p>
+        </div>
+      </section>
+
+      <!-- 車について（任意） -->
+      <section class="card rv" aria-labelledby="h-car">
+        <h2 id="h-car"><span class="num">2</span>車について<span class="opt">任意</span></h2>
+        <p class="sub"><span class="nb">入力していただくと</span><span class="nb">車検満了日の3ヶ月前に</span><span class="nb">案内させていただきます。</span><span class="nb">満了日ギリギリだと</span><span class="nb">格安車検が受けれない</span><span class="nb">可能性があるので</span><span class="nb">興味があれば</span><span class="nb">入力をお薦めします。</span></p>
+
+        <div class="field">
+          <label class="flabel" for="f-car-model">車名<span class="opt">任意</span></label>
+          <input type="text" id="f-car-model" name="carModel" placeholder="例）プリウス" />
+        </div>
+
+        <div class="field">
+          <label class="flabel" for="f-inspection-year">車検満了日<span class="opt">任意</span></label>
+          <div class="date-selects">
+            <select id="f-inspection-year" aria-label="車検満了日（令和・年）">
+              <option value="">令和―年</option>
+            </select>
+            <select id="f-inspection-month" aria-label="車検満了日（月）">
+              <option value="">―月</option>
+            </select>
+            <select id="f-inspection-day" aria-label="車検満了日（日）">
+              <option value="">―日</option>
+            </select>
+          </div>
+          <p class="hint"><span class="nb">車検証かフロントガラスを</span><span class="nb">ご確認下さい</span></p>
+        </div>
+      </section>
+
+      <!-- 同意・送信 -->
+      <section class="card rv" aria-labelledby="h-agree">
+        <h2 id="h-agree"><span class="num">3</span>同意確認</h2>
+
+        <div class="field" style="margin-bottom:14px">
+          <label class="consent" id="consent-wrap">
+            <input type="checkbox" id="c-privacy" name="agreePrivacy" />
+            <span><span class="nb">個人情報の取り扱いに</span><span class="nb">同意します</span></span>
+          </label>
+          <p class="hint"><span class="nb">入力内容は、.Jamのご案内と</span><span class="nb">ご連絡にのみ使います。</span><span class="nb">車検の時期の</span><span class="nb">お知らせに使います。</span></p>
+          <p class="err-msg" data-for="consent">同意のチェックを入れてください。</p>
+        </div>
+      </section>
+
+      <div class="submit-area rv">
+        <div class="notice" id="notice" role="status" aria-live="polite"></div>
+        <button type="submit" id="submitBtn">送信する</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- 送信完了画面 -->
+  <div id="doneView" hidden>
+    <section class="card" aria-labelledby="h-done">
+      <h2 id="h-done">登録完了</h2>
+      <p class="done-lead"><span class="nb">ご登録ありがとうございました。</span><span class="nb">送信が完了しました。</span></p>
+      <!-- LINE案内の置き場所：LINE連携側が中身（jam-line-btn等）を差し込む -->
+      <div id="jamLineBox" hidden></div>
+      <div class="follow-box">
+        <h3><span class="nb">LINEとInstagramも</span><span class="nb">お願いします</span></h3>
+        <div class="follow-item">
+          <span class="follow-label">LINE</span>
+          <p><span class="nb">.Jam公式アカウントを</span><span class="nb">友だち追加してください。</span></p>
+        </div>
+        <div class="follow-item">
+          <span class="follow-label">Instagram</span>
+          <p><span class="account">@miyagi.jam</span><span class="nb">をフォローして、</span><span class="nb">フォローバックを</span><span class="nb">受けてください。</span></p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer class="copyright">© 2027 .Jam All Rights Reserved</footer>
+
+</div>
+
+<script>
+/* .Jam 登録フォーム用のLINE部品（2026-12-25）。スタッフ・入会・一般で同じものを使う。
+   使い方は「ジャービスへの手順書.txt」 */
+(function () {
+  "use strict";
+  var OA_ID = "@111gpptz";
+  var ready = false, fromOa = false, opt = {}, text = "", starting = Promise.resolve();
+
+  function param(name) {
+    var q = new URLSearchParams(location.search), v = q.get(name);
+    if (!v && q.get("liff.state")) { /* LIFFの準備中は、元のパラメータがここに入っている */
+      var s = q.get("liff.state"), i = s.indexOf("?");
+      if (i >= 0) v = new URLSearchParams(s.slice(i + 1).split("#")[0]).get(name);
+    }
+    return v || (window.JAM_PARAMS || {})[name] || "";
+  }
+  function shop() {
+    var v = (param("shop") || param("member") || param("m")).toUpperCase();
+    return /^(TEST-)?S-?\d{1,4}$/.test(v) ? v : "";
+  }
+
+  function start(o) {
+    opt = o || {};
+    fromOa = param("from") === "oa";
+    if (!opt.liffId) return starting;
+    starting = (async function () {
+      try {
+        if (!window.liff) await new Promise(function (ok, ng) {
+          var s = document.createElement("script");
+          s.src = "https://static.line-scdn.net/liff/edge/2/sdk.js"; s.charset = "utf-8";
+          s.onload = ok; s.onerror = function () { ng(new Error("LIFF SDK")); };
+          document.head.appendChild(s);
+        });
+        await window.liff.init({ liffId: opt.liffId });
+        if (!window.liff.isLoggedIn()) { /* LINEの外で開いたときは、1度だけログインを案内する */
+          var tried = true;
+          try { tried = sessionStorage.getItem("jamLineTried") === "1"; sessionStorage.setItem("jamLineTried", "1"); } catch (e) {}
+          if (!tried) window.liff.login({ redirectUri: location.href });
+          return;
+        }
+        ready = true;
+        fromOa = fromOa || param("from") === "oa";
+        var el = opt.lineNameInput && document.getElementById(opt.lineNameInput);
+        if (el && !el.value) {
+          var p = await window.liff.getProfile();
+          if (!el.value) el.value = p.displayName || ""; /* 待っている間に本人が書いたら上書きしない */
+        }
+      } catch (err) { if (window.console) console.warn("LINE連携に失敗", err); }
+    })();
+    return starting;
+  }
+
+  function wait() { return Promise.race([starting, new Promise(function (r) { setTimeout(r, 8000); })]); }
+
+  /* 送信データに、本人確認用のトークンを足す。取れなくても送信は止めない */
+  async function addTo(data) {
+    await wait();
+    data.lineIdToken = data.lineAccessToken = "";
+    if (ready) try { data.lineIdToken = window.liff.getIDToken() || ""; data.lineAccessToken = window.liff.getAccessToken() || ""; } catch (e) {}
+    return data;
+  }
+
+  /* 開いた人の会員番号・スタッフ番号。わからなければ found:false */
+  async function whoami(url) {
+    try {
+      var d = await addTo({ action: "whoami" });
+      if (!d.lineIdToken && !d.lineAccessToken) return { found: false };
+      var r = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(d) });
+      return (await r.json()) || { found: false };
+    } catch (e) { return { found: false }; }
+  }
+
+  function openOa() { location.href = "https://line.me/R/oaMessage/" + encodeURIComponent(OA_ID) + "/?" + encodeURIComponent(text); }
+
+  /* 登録できたあとに呼ぶ。公式LINEのトークに1通届くと、1対1で送れるようになる。
+     自動で送るのは、公式LINEのトークから ?from=oa で開いたときだけ（別の人とのトークへ送らないため）。
+     戻り値 "sent"＝自動で送れた／"button"＝ボタンを出す。文に入れるのは番号だけ */
+  async function done(result) {
+    var no = String((result && result.number) || "");
+    text = "登録しました" + (/^(TEST-)?[SP]-\d{4}(-\d{2,})?$/.test(no) ? "（" + no + "）" : "");
+    var sent = false;
+    try {
+      var c = ready && fromOa && window.liff.isInClient() && window.liff.getContext();
+      if (c && c.type === "utou") { await window.liff.sendMessages([{ type: "text", text: text }]); sent = true; }
+    } catch (e) {}
+    var box = opt.doneBox && document.getElementById(opt.doneBox);
+    if (box) {
+      box.textContent = "";
+      var p = document.createElement("p");
+      p.textContent = sent ? "公式LINEにお知らせしました。" : "最後に、公式LINEへ1通送ってください。車検の時期などをお知らせできるようになります。";
+      box.appendChild(p);
+      if (!sent) {
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "jam-line-btn"; b.textContent = "公式LINEに知らせる";
+        b.addEventListener("click", openOa);
+        box.appendChild(b);
+      }
+      box.hidden = false;
+    }
+    return sent ? "sent" : "button";
+  }
+
+  window.JamLine = { start: start, shop: shop, addTo: addTo, whoami: whoami, done: done, openOa: openOa };
+})();
+</script>
+<script>
+  /* 登録フォームのLIFF ID。空の間はLINEとひも付けずに登録する */
+  var JAM_FORM_LIFF_ID = "";
+  window.JamLine.start({ liffId: JAM_FORM_LIFF_ID, lineNameInput: "f-line-name", doneBox: "jamLineBox" });
+  (function () {
+    var form = document.getElementById("userForm");
+    var notice = document.getElementById("notice");
+
+    /* 入力中は周りの動きを抑える */
+    form.addEventListener("focusin", function () { document.body.classList.add("is-typing"); });
+    form.addEventListener("focusout", function () {
+      setTimeout(function () {
+        if (!form.contains(document.activeElement)) document.body.classList.remove("is-typing");
+      }, 0);
+    });
+
+    /* スクロールでバウンド表示（.rv要素・順番にずらす） */
+    var rvEls = document.querySelectorAll(".rv");
+    rvEls.forEach(function (el, i) { el.style.setProperty("--d", (i * 0.14) + "s"); });
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) {
+            en.target.classList.add("on");
+            io.unobserve(en.target);
+          }
+        });
+      }, { threshold: 0.12 });
+      rvEls.forEach(function (el) { io.observe(el); });
+    } else {
+      rvEls.forEach(function (el) { el.classList.add("on"); });
+    }
+
+    /* ============ 車検満了日（令和の選択式） ============
+       令和1年＝2019年。選択肢は令和1年〜令和15年。
+       月・日は選んだ年月に合わせて日数を調整する。
+       任意項目なので、未入力でも検証の対象にしない */
+    var reiwaYear = document.getElementById("f-inspection-year");
+    var reiwaMonth = document.getElementById("f-inspection-month");
+    var reiwaDay = document.getElementById("f-inspection-day");
+    (function () {
+      var y, m;
+      for (y = 1; y <= 15; y++) {
+        var oy = document.createElement("option");
+        oy.value = String(y);
+        oy.textContent = "令和" + y + "年";
+        reiwaYear.appendChild(oy);
+      }
+      for (m = 1; m <= 12; m++) {
+        var om = document.createElement("option");
+        om.value = String(m);
+        om.textContent = m + "月";
+        reiwaMonth.appendChild(om);
+      }
+    })();
+    function refreshDays() {
+      var prev = reiwaDay.value;
+      var yv = parseInt(reiwaYear.value, 10);
+      var mv = parseInt(reiwaMonth.value, 10);
+      var days = 31;
+      if (yv && mv) {
+        /* 令和n年 = 西暦 (2018 + n) 年 */
+        days = new Date(2018 + yv, mv, 0).getDate();
+      } else if (mv) {
+        days = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][mv - 1];
+      }
+      while (reiwaDay.options.length > 1) reiwaDay.remove(1);
+      for (var d = 1; d <= days; d++) {
+        var od = document.createElement("option");
+        od.value = String(d);
+        od.textContent = d + "日";
+        reiwaDay.appendChild(od);
+      }
+      if (prev && parseInt(prev, 10) <= days) reiwaDay.value = prev;
+    }
+    reiwaYear.addEventListener("change", refreshDays);
+    reiwaMonth.addEventListener("change", refreshDays);
+    refreshDays();
+
+    /* ============ 検証 ============ */
+    function showErr(id, on) {
+      var msgs = document.querySelectorAll('.err-msg[data-for="' + id + '"]');
+      msgs.forEach(function (m) { m.classList.toggle("show", on); });
+    }
+    function markInvalid(el, on) {
+      if (el) el.classList.toggle("invalid", on);
+    }
+
+    function validate() {
+      var ok = true;
+      var firstBad = null;
+
+      ["f-name", "f-instagram", "f-line-name", "f-line-id"].forEach(function (id) {
+        var el = document.getElementById(id);
+        var bad = el.value.trim() === "";
+        markInvalid(el, bad); showErr(id, bad);
+        if (bad) { ok = false; firstBad = firstBad || el; }
+      });
+
+      var consent = document.getElementById("c-privacy");
+      var consentBad = !consent.checked;
+      var consentWrap = document.getElementById("consent-wrap");
+      consentWrap.classList.toggle("invalid", consentBad);
+      showErr("consent", consentBad);
+      if (consentBad) { ok = false; firstBad = firstBad || consentWrap; }
+
+      if (firstBad) firstBad.scrollIntoView({ behavior: "smooth", block: "center" });
+      return ok;
+    }
+
+    /* 入力したらエラー表示を消す */
+    form.addEventListener("input", function (e) {
+      if (e.target.classList) e.target.classList.remove("invalid");
+      if (e.target.id) showErr(e.target.id, false);
+      if (e.target.type === "checkbox") {
+        showErr("consent", false);
+        var wrap = e.target.closest(".consent");
+        if (wrap) wrap.classList.remove("invalid");
+      }
+    });
+
+    /* ============ 送信（受信係GASへPOST） ============ */
+    var GAS_URL = "https://script.google.com/macros/s/AKfycbwCmJwuy4q2mLlY-zBnwarV2iA0xN3-4UJYSWHtBm_6YuXNl0BtMv1MvIrR7pjPxaSo/exec";
+    var submitBtn = document.getElementById("submitBtn");
+    var SUBMIT_LABEL = "送信する";
+
+    function makeUuid() {
+      if (window.crypto && typeof crypto.randomUUID === "function") return crypto.randomUUID();
+      return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
+        var r = (Math.random() * 16) | 0;
+        var v = c === "x" ? r : (r & 0x3) | 0x8;
+        return v.toString(16);
+      });
+    }
+
+    /* 送信ごとのIDは最初に1回だけ作る。失敗して送り直すときも
+       同じanswerIdを使う（受信側で重複を判定できるように） */
+    var answerId = makeUuid();
+
+    /* 車検満了日：令和の選択を西暦の YYYY-MM-DD に変換（未選択なら空） */
+    function buildInspectionExpiry() {
+      var y = reiwaYear.value, m = reiwaMonth.value, d = reiwaDay.value;
+      if (!y || !m || !d) return "";
+      function pad(n) { return ("0" + n).slice(-2); }
+      return (2018 + parseInt(y, 10)) + "-" + pad(parseInt(m, 10)) + "-" + pad(parseInt(d, 10));
+    }
+
+    function setSending(on) {
+      submitBtn.disabled = on;
+      submitBtn.textContent = on ? "送信中…" : SUBMIT_LABEL;
+    }
+
+    function showNotice(text, isError) {
+      notice.textContent = text;
+      notice.classList.add("show");
+      notice.classList.toggle("error", !!isError);
+      notice.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      notice.classList.remove("show", "error");
+
+      if (!validate()) {
+        /* 未入力の項目は赤く示し、validate() が最初の未入力の場所まで
+           スクロールする。お知らせ文も出しておく（スクロールは項目側を優先） */
+        notice.textContent = "未入力の項目があります。赤く表示された項目をすべて入力してください。";
+        notice.classList.add("show", "error");
+        return;
+      }
+
+      var payload = {
+        form: "general",
+        answerId: answerId,
+        displayName: document.getElementById("f-name").value.trim(),
+        instagram: document.getElementById("f-instagram").value.trim().replace(/^@+/, ""),
+        lineName: document.getElementById("f-line-name").value.trim(),
+        lineId: document.getElementById("f-line-id").value.trim(),
+        carModel: document.getElementById("f-car-model").value.trim(),
+        inspectionExpiry: buildInspectionExpiry(),
+        agreePrivacy: document.getElementById("c-privacy").checked,
+        submittedAt: new Date().toISOString()
+      };
+
+      /* ?test=1：ダミーの試し用。台帳には「テスト」で入る */
+      if (/(^|[?&])test=1(&|$)/.test(decodeURIComponent(location.search))) payload.test = true;
+
+      setSending(true);
+
+      window.JamLine.addTo(payload).then(function (data) {
+        return fetch(GAS_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(data)
+        });
+      }).then(function (res) {
+        return res.json();
+      }).then(function (data) {
+        if (data && data.ok) {
+          document.getElementById("formView").hidden = true;
+          document.getElementById("doneView").hidden = false;
+          window.JamLine.done(data);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else if (data && data.error === "duplicate") {
+          setSending(false);
+          showNotice("すでに登録済みです", false);
+        } else {
+          setSending(false);
+          showNotice("送信に失敗しました。時間をおいて再度お試しください", true);
+        }
+      }).catch(function () {
+        setSending(false);
+        showNotice("送信に失敗しました。時間をおいて再度お試しください", true);
+      });
+    });
+  })();
+</script>
+</body>
+</html>
