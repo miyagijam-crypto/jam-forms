@@ -674,7 +674,7 @@
   }
   /* 名前などは送らない。この端末だけの、でたらめな番号で1日1回だけ数える */
   function countUse(again) {
-    if (!shopNo || !perks.length) return;
+    if (!shopNo) return; /* 特典を出していないお店でも、行ったお店に残す */
     var id = '';
     try { id = localStorage.getItem('jamDevice') || ''; } catch (e) {}
     if (!id) {
