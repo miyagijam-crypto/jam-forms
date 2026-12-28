@@ -1375,6 +1375,8 @@ window.JAM_MY = { liffId: "2012601895-G1ITCMEG", page: "general" };
   async function check() {
     say("登録を確かめています…");
     ids("", "");
+    var toInvite = /^\/?invite\/?(\?|$)/.test(new URLSearchParams(location.search).get("liff.state") || ""); /* 「紹介する」から開いた */
+    if (toInvite) { await window.JamLine.addTo({}); location.replace(location.pathname.replace(/[^\/]*$/, "") + "invite/" + (TEST ? "?test=1" : "")); return; }
     if (window.JAM_MY.who) return enter(window.JAM_MY.who, true);
     var d = await window.JamLine.addTo(TEST ? { action: "whoami", test: true } : { action: "whoami" });
     if (!d.lineIdToken && !d.lineAccessToken) return say("LINEのアプリから開いてください。", "もう一度開く", again);
