@@ -544,7 +544,26 @@
       .badge-card [hidden] { display:none; }
       .h-post { flex:none; align-self:center; min-height:44px; padding:6px 16px; border:2px solid var(--accent); border-radius:14px; color:var(--text); font-size:14px; font-weight:800; }
     </style>
-  </head>
+  <style>.who-wait main > section:not(#badgeCard) { display:none !important; }</style>
+<script>
+/* どのマイページか。だれが開いたかは受信係が確かめる。確かめた番号は、ページを移るあいだだけ（5分）覚える */
+window.JAM_MY = { liffId: "2012601895-G1ITCMEG", page: "general" };
+(function () {
+  var M = window.JAM_MY, T = window.JAM_BADGE_TEST;
+  if (T && T.liffId) M.liffId = T.liffId;
+  if (!M.liffId) return;
+  document.documentElement.classList.add("who-wait");
+  M.test = /(^|[?&])test=1(&|$)/.test(decodeURIComponent(location.search));
+  try {
+    var w = JSON.parse(sessionStorage.getItem("jamWho"));
+    if (w && w.r && w.r.found && w.test === M.test && Date.now() - w.at < 300000 && Date.now() >= w.at) M.who = w.r;
+  } catch (e) {}
+  var r = M.who;
+  if (!r || (r.page || r.role) !== M.page) return;
+  window.JAM_PARAMS = { shop: M.page === "owner" ? r.shop : "", memberNumber: M.page === "owner" ? "" : r.personal || r.memberNumber, staff: r.staff || "", test: M.test };
+})();
+</script>
+</head>
   <body>
     <div class="topbar" aria-hidden="true"></div>
     <div class="bg-deco" aria-hidden="true">
@@ -1070,7 +1089,9 @@
           popupIcon.innerHTML = icons[kind] || "";
           popupBody.innerHTML = "";
           setCloseLabel("閉じる");
-          if (kind === "edit") {
+          var soon = window.JAM_MY.liffId && !real;
+          if (soon) popupBody.appendChild(el("p", "popup-lead", "準備中です。"));
+          else if (kind === "edit") {
             renderEditInfo();
           } else if (kind === "withdraw") {
             renderWithdraw();
@@ -1091,7 +1112,7 @@
             ]));
             popupBody.appendChild(historyBlock("ポイント履歴", data.history));
           }
-          popupNote.hidden = !!real;
+          popupNote.hidden = !!real || soon;
           popupLastFocus = trigger || null;
           popupOverlay.hidden = false;
           document.body.classList.add("popup-open");
@@ -1240,7 +1261,7 @@
 (function () {
   "use strict";
   var JAM_BADGE = {
-    liffId: "2012601895-G1ITCMEG",
+    liffId: window.JAM_MY.liffId || "",
     registerUrl: "https://liff.line.me/2012601895-Ya8m39TI", /* 登録フォーム */
     perkUrl: "https://liff.line.me/2012601895-5VXHy9os", /* お店に行ったら */
     receiver: "https://script.google.com/macros/s/AKfycbwCmJwuy4q2mLlY-zBnwarV2iA0xN3-4UJYSWHtBm_6YuXNl0BtMv1MvIrR7pjPxaSo/exec",
@@ -1335,9 +1356,26 @@
     return;
   }
 
+  /* 確かめた人のページを開く。ちがうページなら、その人のページへ移る */
+  function enter(r, known) {
+    var M = window.JAM_MY, to = r.page || r.role, dir = { general: "", staff: "staff/", personal: "personal/", owner: "owner/" };
+    if (!Object.prototype.hasOwnProperty.call(dir, to)) to = "general";
+    var kept = known;
+    if (!known) try { sessionStorage.setItem("jamWho", JSON.stringify({ r: r, at: Date.now(), test: M.test })); kept = true; } catch (e) {}
+    if (to !== M.page || (!known && kept && (to === "owner" || to === "personal"))) { /* 特典のフォームは、番号がわかってから読み直す */
+      var url = (JAM_BADGE.root || location.pathname.replace(/[^\/]*$/, "").replace(/(staff|personal|owner)\/$/, "")) + dir[to] + (TEST ? "?test=1" : "");
+      location.replace(url);
+      return;
+    }
+    ids(r.shop, M.page === "personal" ? r.personal || r.memberNumber : r.staff || r.memberNumber);
+    card.hidden = true;
+    document.documentElement.classList.remove("who-wait");
+  }
+
   async function check() {
     say("登録を確かめています…");
     ids("", "");
+    if (window.JAM_MY.who) return enter(window.JAM_MY.who, true);
     var d = await window.JamLine.addTo(TEST ? { action: "whoami", test: true } : { action: "whoami" });
     if (!d.lineIdToken && !d.lineAccessToken) return say("LINEのアプリから開いてください。", "もう一度開く", again);
     var r, c = new AbortController(), timer = setTimeout(function () { c.abort(); }, 20000);
@@ -1347,13 +1385,7 @@
     } catch (e) {
       return say("確かめられませんでした。\n電波の良い場所で\nもう一度お試しください。", "もう一度確かめる", check);
     } finally { clearTimeout(timer); }
-    if (r.found) {
-      ids(r.shop, r.staff || r.memberNumber);
-      if (!view) { card.hidden = true; return; }
-      if (TEST) $("badgeNote").textContent = "テストです（お店では使えません）";
-      msg.hidden = true; view.hidden = false;
-      return;
-    }
+    if (r.found) return enter(r, false);
     if (r.reason === "unverified") return say("LINEの確認が切れました。\nもう一度開いてください。", "もう一度開く", again);
     if (r.reason === "duplicate") return say("登録が2つ見つかりました。\n公式LINEからお知らせください。", "公式LINEを開く", function () { location.href = "https://line.me/R/ti/p/@111gpptz"; });
     say(JAM_BADGE.guide, JAM_BADGE.registerUrl && !JAM_BADGE.byQr ? "登録する" : "", function () { location.href = JAM_BADGE.registerUrl; });
